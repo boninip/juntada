@@ -44,6 +44,7 @@ css.textContent=[
 '.qv-resumen{margin:0 0 10px;font-size:15px}',
 '.qv-react{display:flex;gap:8px;flex-wrap:wrap}.qv-react button{min-width:48px;min-height:48px;border-radius:10px;border:1px solid var(--borde,#c9d6d8);background:transparent;font-size:22px;cursor:pointer}.qv-react button[aria-pressed="true"]{background:var(--tinte,#eafaff);border-color:var(--primario,#1f5f6b)}.qv-react button:focus-visible{outline:3px solid var(--primario,#1f5f6b);outline-offset:2px}',
 '@media (prefers-reduced-motion:no-preference){.qv-react button.pop{animation:qv-pop .25s ease-out}@keyframes qv-pop{50%{transform:scale(1.25)}}}',
+'.ic-sec{border-top:1px solid var(--borde,#dfe7e8);margin:0}.ic-sec>summary{display:flex;align-items:center;gap:10px;min-height:54px;cursor:pointer;list-style:none;font-weight:700}.ic-sec>summary::-webkit-details-marker{display:none}.ic-sec>summary .r{margin-left:auto;font-weight:500;font-size:14px;opacity:.7;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ic-sec>summary:after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-4px 4px 0 6px;opacity:.55;flex:none;transition:transform .15s}.ic-sec[open]>summary:after{transform:rotate(-135deg);margin-top:4px}.ic-sec-b{padding:0 0 16px}.ic-sec>summary:focus-visible{outline:3px dashed var(--primario,#1f5f6b);outline-offset:2px;border-radius:8px}',
 '#invConfigCard fieldset{border:0;margin:14px 0 0;padding:0;min-width:0}#invConfigCard legend{font-weight:700;margin:0 0 8px;padding:0}',
 '.ic-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}.ic-tile{margin:0!important;position:relative;display:flex;flex-direction:column;gap:6px;cursor:pointer}.ic-tile .sw{position:relative;display:block;aspect-ratio:2/1;border-radius:14px;overflow:hidden;border:1.5px solid var(--borde,#c9d6d8);background:var(--superficie,#fff);box-shadow:0 2px 8px -4px rgba(0,0,0,.25);transition:transform .15s,box-shadow .15s}.ic-tile .sw img{display:block;width:100%;height:100%;object-fit:cover}.ic-tile .sw.sin{display:flex;align-items:center;justify-content:center;border-style:dashed}.ic-tile .sw.sin span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.6;font-weight:600}.ic-tile .nm{font-size:14px;font-weight:600;text-align:left;padding:0 2px}.ic-tile .sg{position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.92);color:#1f5f6b}.ic-tile input:checked~.sw{outline:3px solid var(--primario,#1f5f6b);outline-offset:2px;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}.ic-tile input:checked~.sw:after{content:"✓";position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--primario,#1f5f6b);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}.ic-tile input:checked~.nm{color:var(--primario,#1f5f6b)}.ic-tile input:focus-visible~.sw{outline:3px dashed var(--primario,#1f5f6b);outline-offset:2px}',
 '.ic-chips{display:flex;flex-wrap:wrap;gap:8px}.ic-chip{margin:0!important;position:relative;cursor:pointer}.ic-chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--borde,#c9d6d8);font-weight:600;font-size:14px}.ic-chip input:checked+span{background:var(--primario,#1f5f6b);border-color:var(--primario,#1f5f6b);color:#fff}.ic-chip input:focus-visible+span{outline:3px dashed var(--primario,#1f5f6b);outline-offset:2px}',
@@ -291,6 +292,29 @@ function tilesHtml(nombre,cur,sug){
   const col=COLORES[k],esSug=k&&k===sug&&k!==cur;
   const sw=k?'<span class="sw" style="background-color:'+(col?col[0]:'#fff')+'"><img src="'+base+k+'.webp" alt="" loading="lazy" decoding="async" width="400" height="200">'+(esSug?'<span class="sg">Sugerida</span>':'')+'</span>':'<span class="sw sin"><span>Base sobria</span></span>';
   return '<label class="ic-tile"><input class="vh" type="radio" name="'+nombre+'" value="'+k+'"'+(cur===k?' checked':'')+'>'+sw+'<span class="nm">'+esc(n)+'</span></label>'}).join('')}
+const secOpen=new Map();
+function resumenSec(c){
+ c.querySelectorAll('details.ic-sec').forEach(d=>{
+  const r=d.querySelector('summary .r');if(!r)return;let t='';
+  if(d.dataset.k==='Tema'){const i=c.querySelector('input[name="icTema"]:checked,input[name="disTema"]:checked');const nm=i&&i.closest('label')&&i.closest('label').querySelector('.nm');t=nm?nm.textContent:''}
+  else if(d.dataset.k==='Diseño'){const i=c.querySelector('input[name="disTema"]:checked');const nm=i&&i.closest('label')&&i.closest('label').querySelector('.nm');t=nm?nm.textContent:''}
+  else if(d.dataset.k==='Foto')t=c.querySelector('#icFotoQuitar')?'Con foto':'Sin foto';
+  else if(d.dataset.k==='Quién'){const o=c.querySelector('#icOcultar');t=o&&o.checked?'Nombres ocultos':'Nombres visibles'}
+  else if(d.dataset.k==='Recordatorio'){const i=c.querySelector('input[name="icRec"]:checked');const sp=i&&i.parentElement.querySelector('span');t=sp?sp.textContent.replace(' · recomendado',''):''}
+  r.textContent=t})}
+function colapsar(c,scope,abrirDef){
+ let set=secOpen.get(scope);if(!set){set=new Set(abrirDef);secOpen.set(scope,set)}
+ const TIT={Tema:'Tema',Foto:'Foto de portada','Quién':'Quién va',Recordatorio:'Recordatorio'};
+ c.querySelectorAll(':scope > fieldset').forEach(fs=>{
+  const lg=fs.querySelector(':scope > legend');if(!lg)return;
+  const k=lg.textContent.trim().split(' ')[0],full=lg.textContent.trim();
+  const d=document.createElement('details');d.className='ic-sec';d.dataset.k=k;d.open=set.has(k);
+  const sm=document.createElement('summary');sm.innerHTML='<span class="t"></span><span class="r"></span>';sm.querySelector('.t').textContent=TIT[k]||full;
+  const b=document.createElement('div');b.className='ic-sec-b';
+  if(TIT[k]&&TIT[k]!==full){const h=document.createElement('p');h.className='field-hint';h.textContent=full;b.append(h)}
+  [...fs.childNodes].forEach(n=>{if(n!==lg)b.append(n)});
+  d.append(sm,b);d.addEventListener('toggle',()=>{d.open?set.add(k):set.delete(k)});fs.replaceWith(d)});
+ c.onchange=()=>resumenSec(c);resumenSec(c)}
 function pintarCfg(){
  if(typeof remoteEvent==='undefined'||!remoteEvent||!remoteEvent.organizador||!cfg||!window.PintoTemas)return;
  const c=cardCfg();if(!c)return;
@@ -309,9 +333,10 @@ function pintarCfg(){
   +'<p class="ic-aviso" id="icAviso" role="status" hidden></p></fieldset>'
   +'<div id="icPrev" aria-label="Vista previa"></div>'
   +'<button type="button" class="btn" id="icGuardar" disabled>Sin cambios por guardar</button><p class="field-hint" id="icMsg" role="status"></p>';
+ colapsar(c,'cfg',(sug&&!cfg.tema)?['Tema']:[]);
  snap=estadoForm();
  c.querySelectorAll('input[name="icTema"],input[name="icRec"],#icOcultar').forEach(i=>i.addEventListener('change',dirty));
- const u=$('icUsar');if(u)u.onclick=()=>{const r=c.querySelector('input[name="icTema"][value="'+sug+'"]');if(r){r.checked=true;$('icSug').remove();dirty()}};
+ const u=$('icUsar');if(u)u.onclick=()=>{const r=c.querySelector('input[name="icTema"][value="'+sug+'"]');if(r){r.checked=true;$('icSug').remove();resumenSec(c);dirty()}};
  $('icGuardar').onclick=guardarCfg;
  c.querySelectorAll('input[name="icModo"]').forEach(i=>i.addEventListener('change',cambiarModo));
  const f=$('icFotoArchivo');if(f)f.onchange=()=>{if(f.files&&f.files[0])subirFoto(f.files[0]);f.value=''};
@@ -397,7 +422,7 @@ async function elegirDiseno(k){
   const r=await rpc('juntada_configurar_invitacion',{p_juntada:remoteEvent.id,p_organizador:remoteEvent.organizador,p_tema:k||null,p_ocultar_asistentes:cfg.ocultar_asistentes===true,p_recordatorio_horas:cfg.recordatorio_horas==null?24:cfg.recordatorio_horas});
   cfg={...cfg,tema:r.tema};if(m)m.textContent=k?'✓ Guardado. Es el diseño que van a ver tus invitados.':'✓ Guardado. Se ve la invitación sobria de siempre.';
  }catch(e){
-  const t=cfg.tema||'';const rd=document.querySelector('#invDisenoCard input[name="disTema"][value="'+t+'"]');if(rd)rd.checked=true;
+  const t=cfg.tema||'';const rd=document.querySelector('#invDisenoCard input[name="disTema"][value="'+t+'"]');if(rd){rd.checked=true;const cc=$('invDisenoCard');if(cc)resumenSec(cc)}
   if(m)m.textContent=MSG_CFG[codigoDe(e)]||'No se pudo guardar. Probá de nuevo.';
  }
  previaDiseno();
@@ -408,8 +433,9 @@ function pintarDiseno(id){
  let c=$('invDisenoCard');if(!c){c=document.createElement('div');c.id='invDisenoCard';c.className='card'}
  const T=window.PintoTemas.TEMAS,sug=window.PintoTemas.temaAutomatico(cfg.nombre||'');
  const tiles=tilesHtml('disTema',cfg.tema||'',sug);
- c.innerHTML='<h3>Diseño de la invitación</h3><p class="sub" style="margin:0">Elegí cómo la van a ver tus invitados.</p><div class="ic-tiles" role="radiogroup" aria-label="Diseño de la invitación">'+tiles+'</div><div id="disPrev" aria-label="Vista previa"></div><p class="field-hint" id="disMsg" role="status"></p>';
+ c.innerHTML='<h3>Diseño de la invitación</h3><p class="sub" style="margin:0">Elegí cómo la van a ver tus invitados.</p><details class="ic-sec" data-k="Diseño"'+((secOpen.get('dis')||new Set(cfg.tema?[]:['Diseño'])).has('Diseño')?' open':'')+'><summary><span class="t">Elegir diseño</span><span class="r"></span></summary><div class="ic-sec-b"><div class="ic-tiles" role="radiogroup" aria-label="Diseño de la invitación">'+tiles+'</div></div></details><div id="disPrev" aria-label="Vista previa"></div><p class="field-hint" id="disMsg" role="status"></p>';
  if(c.previousElementSibling!==anchor)anchor.after(c);
+ {const d=c.querySelector('details.ic-sec');if(d){if(!secOpen.get('dis'))secOpen.set('dis',new Set(d.open?['Diseño']:[]));d.addEventListener('toggle',()=>{const st=secOpen.get('dis');d.open?st.add('Diseño'):st.delete('Diseño')})}c.onchange=()=>resumenSec(c);resumenSec(c)}
  c.querySelectorAll('input[name="disTema"]').forEach(i=>i.addEventListener('change',()=>elegirDiseno(i.value)));
  previaDiseno();
 }

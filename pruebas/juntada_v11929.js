@@ -85,7 +85,7 @@ const nlast=(calls,fn)=>calls.filter(c=>c.fn===fn);
 // ===== D) Ajustes del organizador =====
 const ORG=()=>{localStorage.setItem('juntada_v10_events',JSON.stringify([{id:'j1',saved:{name:'Cumple de Ana',desc:'',dateMode:'fixed',date:'2026-12-24',candidates:[],time:'',place:'Lugar',expense:''}}]));localStorage.setItem('juntada_remote_j1',JSON.stringify({id:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',codigo:'dddddddd-dddd-dddd-dddd-dddddddddddd',organizador:'ffffffff-ffff-ffff-ffff-ffffffffffff'}))};
 async function abrirOrg(sc,over={}){const o=await mk(Object.assign({juntada_ver:VER({tema:null,nombre:'Cumple de Ana'}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[]},sc),Object.assign({init:ORG},over));
- await o.p.evaluate(()=>openJuntada('j1'));await o.p.waitForTimeout(1500);return o}
+ await o.p.evaluate(()=>openJuntada('j1'));await o.p.waitForTimeout(1500);await o.p.evaluate(()=>document.querySelectorAll('#invConfigCard details.ic-sec').forEach(d=>{d.open=true}));return o}
 {const {ctx,p,calls,errs}=await abrirOrg({juntada_configurar_invitacion:b=>({tema:b.p_tema,ocultar_asistentes:b.p_ocultar_asistentes,recordatorio_horas:b.p_recordatorio_horas})});
  ok(await p.locator('#invConfigCard').count()===1,'D1 aparece la tarjeta «Invitación» del organizador');
  ok(await p.locator('#invConfigCard input[name="icTema"]').count()===13,'D1b selector visual: Sin tema + 12 temas');
@@ -229,7 +229,7 @@ for(const t of ['ochentas','noventas','rock','futbol','perrito','vintage']){
 // ===== K) Diseño al compartir (V1.19.26) =====
 for(const pantalla of ['ready','share']){
  const {ctx,p,calls,errs}=await abrirOrg({juntada_configurar_invitacion:b=>({tema:b.p_tema,ocultar_asistentes:b.p_ocultar_asistentes,recordatorio_horas:b.p_recordatorio_horas})});
- await p.evaluate(s=>go(s),pantalla);await p.waitForTimeout(900);
+ await p.evaluate(s=>go(s),pantalla);await p.waitForTimeout(900);ok(await p.locator('#invDisenoCard details.ic-sec[open]').count()===1,'JUN-QA-076 '+pantalla+': sin tema elegido el selector arranca abierto');
  ok(await p.locator('#'+pantalla+' #invDisenoCard').count()===1,'JUN-QA-072 '+pantalla+': aparece «Diseño de la invitación»');
  ok(await p.locator('#invDisenoCard input[name="disTema"]').count()===13,'JUN-QA-072b '+pantalla+': Sin tema + 12 temas');
  await p.locator('#invDisenoCard label.ic-tile',{hasText:'Playa'}).click();await p.waitForTimeout(600);
@@ -242,4 +242,19 @@ for(const pantalla of ['ready','share']){
  await p.locator('#invDisenoCard label.ic-tile',{hasText:'Rock'}).click();await p.waitForTimeout(600);
  ok(/todavía no está activada/.test(await p.locator('#disMsg').innerText()),'JUN-QA-075 tema no activado en la base: aviso claro');
  ok(await p.locator('#invDisenoCard input[name="disTema"]:checked').count()===1&&(await p.locator('#invDisenoCard input[name="disTema"]:checked').getAttribute('value'))==='','JUN-QA-075b vuelve a la selección anterior');await ctx.close()}
+
+// ===== L) Secciones colapsables (V1.19.29) =====
+{const o=await mk({juntada_ver:VER({tema:'rock',nombre:'Cumple de Ana',recordatorio_horas:48,ocultar_asistentes:true,foto_path:null,foto_modo:'reemplaza'}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[]},{init:ORG});const p=o.p;
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1500);
+ ok(await p.locator('#invConfigCard details.ic-sec').count()===4,'JUN-QA-077 cuatro secciones colapsables (Tema, Foto, Quién va, Recordatorio)');
+ ok(await p.locator('#invConfigCard details.ic-sec[open]').count()===0,'JUN-QA-078 con tema ya elegido, todas arrancan cerradas');
+ const rs=await p.locator('#invConfigCard details.ic-sec summary .r').allInnerTexts();
+ ok(rs[0]==='Rock'&&rs[2]==='Nombres ocultos'&&rs[3]==='48 h antes','JUN-QA-079 cada sección muestra su resumen: '+rs.join(' | '));
+ await p.locator('#invConfigCard details.ic-sec[data-k="Tema"] summary').click();
+ ok(await p.locator('#invConfigCard details.ic-sec[data-k="Tema"] label.ic-tile:has(input[value="ruta"])').isVisible(),'JUN-QA-080 al abrir Tema se ven las miniaturas');
+ await p.locator('#invConfigCard label.ic-tile:has(input[value="ruta"])').click();
+ ok((await p.locator('#invConfigCard details.ic-sec[data-k="Tema"] summary .r').innerText())==='Ruta','JUN-QA-081 el resumen se actualiza al elegir');await o.ctx.close()}
+{const o=await mk({juntada_ver:VER({tema:null,nombre:'Cumple de Ana'}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[]},{init:ORG});const p=o.p;
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1500);
+ ok(await p.locator('#invConfigCard details.ic-sec[data-k="Tema"][open]').count()===1,'JUN-QA-082 sin tema y con sugerencia, Tema arranca abierta para poder usarla');await o.ctx.close()}
 await br.close();console.log(fails?('FALLARON '+fails):'TODO OK');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});
