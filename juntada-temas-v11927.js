@@ -62,7 +62,7 @@ function armarHero(box,o){
  T.render(box,{tema:o.tema,titulo:o.titulo,kicker:o.kicker||'Te invitan',respuesta:o.respuesta||null,onResponder:o.onResponder||(()=>{})});
  const svg=box.firstElementChild;
  const src=o.fotoSrc||fotoUrl(o.fotoPath);
- if(src&&svg&&svg.tagName.toLowerCase()==='svg'){
+ if(src&&svg&&(svg.tagName.toLowerCase()==='svg'||svg.classList.contains('pt-portada'))){
   const wrap=document.createElement('div');wrap.className='pt-escena'+(o.fotoModo==='dentro'?' marco':'');svg.replaceWith(wrap);
   const img=document.createElement('img');img.alt='Foto de portada';img.decoding='async';img.src=src;img.className='pt-foto';
   img.onerror=()=>{wrap.replaceWith(svg)};
