@@ -45,7 +45,7 @@ css.textContent=[
 '.qv-react{display:flex;gap:8px;flex-wrap:wrap}.qv-react button{min-width:48px;min-height:48px;border-radius:10px;border:1px solid var(--borde,#c9d6d8);background:transparent;font-size:22px;cursor:pointer}.qv-react button[aria-pressed="true"]{background:var(--tinte,#eafaff);border-color:var(--primario,#1f5f6b)}.qv-react button:focus-visible{outline:3px solid var(--primario,#1f5f6b);outline-offset:2px}',
 '@media (prefers-reduced-motion:no-preference){.qv-react button.pop{animation:qv-pop .25s ease-out}@keyframes qv-pop{50%{transform:scale(1.25)}}}',
 '#invConfigCard fieldset{border:0;margin:14px 0 0;padding:0;min-width:0}#invConfigCard legend{font-weight:700;margin:0 0 8px;padding:0}',
-'.ic-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px 8px}.ic-tile{margin:0!important;position:relative;display:flex;flex-direction:column;gap:6px;cursor:pointer}.ic-tile .sw{display:block;height:48px;border-radius:12px;border:2px solid var(--borde,#c9d6d8)}.ic-tile .nm{font-size:13px;font-weight:600;text-align:center}.ic-tile input:checked~.sw{outline:3px solid var(--primario,#1f5f6b);outline-offset:2px}.ic-tile input:focus-visible~.sw{outline:3px dashed var(--primario,#1f5f6b);outline-offset:2px}',
+'.ic-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}.ic-tile{margin:0!important;position:relative;display:flex;flex-direction:column;gap:6px;cursor:pointer}.ic-tile .sw{position:relative;display:block;aspect-ratio:2/1;border-radius:14px;overflow:hidden;border:1.5px solid var(--borde,#c9d6d8);background:var(--superficie,#fff);box-shadow:0 2px 8px -4px rgba(0,0,0,.25);transition:transform .15s,box-shadow .15s}.ic-tile .sw img{display:block;width:100%;height:100%;object-fit:cover}.ic-tile .sw.sin{display:flex;align-items:center;justify-content:center;border-style:dashed}.ic-tile .sw.sin span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.6;font-weight:600}.ic-tile .nm{font-size:14px;font-weight:600;text-align:left;padding:0 2px}.ic-tile .sg{position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.92);color:#1f5f6b}.ic-tile input:checked~.sw{outline:3px solid var(--primario,#1f5f6b);outline-offset:2px;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}.ic-tile input:checked~.sw:after{content:"✓";position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--primario,#1f5f6b);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}.ic-tile input:checked~.nm{color:var(--primario,#1f5f6b)}.ic-tile input:focus-visible~.sw{outline:3px dashed var(--primario,#1f5f6b);outline-offset:2px}',
 '.ic-chips{display:flex;flex-wrap:wrap;gap:8px}.ic-chip{margin:0!important;position:relative;cursor:pointer}.ic-chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--borde,#c9d6d8);font-weight:600;font-size:14px}.ic-chip input:checked+span{background:var(--primario,#1f5f6b);border-color:var(--primario,#1f5f6b);color:#fff}.ic-chip input:focus-visible+span{outline:3px dashed var(--primario,#1f5f6b);outline-offset:2px}',
 '.ic-switch{display:flex;gap:10px;align-items:flex-start;min-height:44px;cursor:pointer}.ic-switch input{width:22px;height:22px;margin-top:2px}',
 '.ic-foto{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ic-foto img{width:96px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--borde,#c9d6d8)}.ic-foto-vacia{width:96px;height:64px;border-radius:10px;border:2px dashed var(--borde,#c9d6d8);display:grid;place-items:center;font-size:12px;color:var(--texto-suave,#5b6b6f)}',
@@ -285,6 +285,12 @@ function seccionFoto(){
   +[['reemplaza','A todo el ancho'],['dentro','Con marco']].map(m=>'<label class="ic-chip"><input class="vh" type="radio" name="icModo" value="'+m[0]+'"'+((cfg.foto_modo||'reemplaza')===m[0]?' checked':'')+'><span>'+m[1]+'</span></label>').join('')+'</div>'
   +'<p class="field-hint" id="icFotoMsg" role="status">Se achica sola antes de subir. Cualquiera con el enlace de la invitación puede verla.</p></fieldset>';
 }
+function tilesHtml(nombre,cur,sug){
+ const T=window.PintoTemas.TEMAS,base=(window.PintoTemas.portadaBase||'tokens/portadas/')+'mini/';
+ return [['','Sin tema']].concat(Object.keys(T).map(k=>[k,T[k].nombre])).map(([k,n])=>{
+  const col=COLORES[k],esSug=k&&k===sug&&k!==cur;
+  const sw=k?'<span class="sw" style="background-color:'+(col?col[0]:'#fff')+'"><img src="'+base+k+'.webp" alt="" loading="lazy" decoding="async" width="400" height="200">'+(esSug?'<span class="sg">Sugerida</span>':'')+'</span>':'<span class="sw sin"><span>Base sobria</span></span>';
+  return '<label class="ic-tile"><input class="vh" type="radio" name="'+nombre+'" value="'+k+'"'+(cur===k?' checked':'')+'>'+sw+'<span class="nm">'+esc(n)+'</span></label>'}).join('')}
 function pintarCfg(){
  if(typeof remoteEvent==='undefined'||!remoteEvent||!remoteEvent.organizador||!cfg||!window.PintoTemas)return;
  const c=cardCfg();if(!c)return;
@@ -293,9 +299,7 @@ function pintarCfg(){
  const sug=window.PintoTemas.temaAutomatico(nombre);
  const rec=cfg.recordatorio_horas==null?24:cfg.recordatorio_horas;
  const recs=RECS.some(r=>r[0]===rec)?RECS:RECS.concat([[rec,rec+' h antes']]);
- const tiles=[['','Sin tema']].concat(Object.keys(T).map(k=>[k,T[k].nombre])).map(([k,n])=>{
-  const col=COLORES[k];const sw=col?'background:linear-gradient(135deg,'+col[0]+' 60%,'+col[1]+' 60%);border-color:'+col[1]:'background:var(--superficie,#fff)';
-  return '<label class="ic-tile"><input class="vh" type="radio" name="icTema" value="'+k+'"'+((cfg.tema||'')===k?' checked':'')+'><span class="sw" style="'+sw+'"></span><span class="nm">'+esc(n)+'</span></label>'}).join('');
+ const tiles=tilesHtml('icTema',cfg.tema||'',sug);
  c.innerHTML='<h3 style="margin:0 0 4px">Invitación</h3><p class="sub" style="margin:0">Elegí cómo se ve para quienes la abren.</p>'
   +'<fieldset><legend>Tema</legend><div class="ic-tiles" role="radiogroup" aria-label="Tema">'+tiles+'</div>'
   +(sug&&sug!==(cfg.tema||'')?'<p class="field-hint" id="icSug">Por el nombre, te sugerimos «'+esc(T[sug].nombre)+'». <button type="button" class="btn outline" id="icUsar" style="min-height:44px">Usar</button></p>':'')+'</fieldset>'
@@ -403,9 +407,7 @@ function pintarDiseno(id){
  const anchor=id==='share'?sc.querySelector('.share-preview'):sc.querySelector('.ready-card');if(!anchor)return;
  let c=$('invDisenoCard');if(!c){c=document.createElement('div');c.id='invDisenoCard';c.className='card'}
  const T=window.PintoTemas.TEMAS,sug=window.PintoTemas.temaAutomatico(cfg.nombre||'');
- const tiles=[['','Sin tema']].concat(Object.keys(T).map(k=>[k,T[k].nombre])).map(([k,n])=>{
-  const col=COLORES[k];const sw=col?'background:linear-gradient(135deg,'+col[0]+' 60%,'+col[1]+' 60%);border-color:'+col[1]:'background:var(--superficie,#fff)';
-  return '<label class="ic-tile"><input class="vh" type="radio" name="disTema" value="'+k+'"'+((cfg.tema||'')===k?' checked':'')+'><span class="sw" style="'+sw+'"></span><span class="nm">'+esc(n)+(k&&k===sug&&k!==(cfg.tema||'')?' ✨':'')+'</span></label>'}).join('');
+ const tiles=tilesHtml('disTema',cfg.tema||'',sug);
  c.innerHTML='<h3>Diseño de la invitación</h3><p class="sub" style="margin:0">Elegí cómo la van a ver tus invitados.</p><div class="ic-tiles" role="radiogroup" aria-label="Diseño de la invitación">'+tiles+'</div><div id="disPrev" aria-label="Vista previa"></div><p class="field-hint" id="disMsg" role="status"></p>';
  if(c.previousElementSibling!==anchor)anchor.after(c);
  c.querySelectorAll('input[name="disTema"]').forEach(i=>i.addEventListener('change',()=>elegirDiseno(i.value)));
