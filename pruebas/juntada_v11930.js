@@ -246,6 +246,7 @@ for(const pantalla of ['ready','share']){
 // ===== L) Secciones colapsables (V1.19.29) =====
 {const o=await mk({juntada_ver:VER({tema:'rock',nombre:'Cumple de Ana',recordatorio_horas:48,ocultar_asistentes:true,foto_path:null,foto_modo:'reemplaza'}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[]},{init:ORG});const p=o.p;
  await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1500);
+ ok(await p.locator('#event .banner').isHidden(),'JUN-QA-083 la pantalla del evento ya no muestra la foto de encabezado');
  ok(await p.locator('#invConfigCard details.ic-sec').count()===4,'JUN-QA-077 cuatro secciones colapsables (Tema, Foto, Quién va, Recordatorio)');
  ok(await p.locator('#invConfigCard details.ic-sec[open]').count()===0,'JUN-QA-078 con tema ya elegido, todas arrancan cerradas');
  const rs=await p.locator('#invConfigCard details.ic-sec summary .r').allInnerTexts();
