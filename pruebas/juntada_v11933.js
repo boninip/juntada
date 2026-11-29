@@ -277,4 +277,15 @@ for(const pantalla of ['ready','share']){
  await p2.route('**/*',r=>r.continue());await p2.goto('http://127.0.0.1:8765/juntada/index.html');await p2.waitForTimeout(800);
  const an=await p2.evaluate(()=>{const d=document.createElement('div');d.className='pt-tema';d.innerHTML='<h2 class="pt-tema__titulo">x</h2>';document.body.append(d);return getComputedStyle(d.firstChild).animationName});
  ok(an==='none','JUN-QA-091 con «reducir movimiento» no hay animación');await br2.close()}
+
+// ===== N) Carga lenta no pisa lo que elegiste (V1.19.33) =====
+{let tema='asado',nver=0;const {ctx,p}=await mk({juntada_ver:()=>{nver++;return VER({tema})},juntada_configurar_invitacion:b=>{tema=b.p_tema;return {tema:b.p_tema,ocultar_asistentes:false,recordatorio_horas:24}}},{init:ORG});
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1200);await p.evaluate(()=>go('share'));await p.waitForTimeout(900);
+ await p.route('**/rpc/juntada_ver*',async r=>{await new Promise(x=>setTimeout(x,1500));r.continue()});
+ await p.evaluate(()=>go('share'));await p.waitForTimeout(200);
+ const d=p.locator('#invDisenoCard details');if(!(await d.evaluate(e=>e.open)))await d.locator('summary').click();
+ await p.locator('#invDisenoCard .ic-tile',{hasText:'Playa'}).first().click();await p.waitForTimeout(400);
+ await p.waitForTimeout(2200);
+ ok((await p.evaluate(()=>(document.querySelector('#invDisenoCard input:checked')||{}).value))==='playa','JUN-QA-092 si la carga llega tarde, la tarjeta elegida no vuelve a la anterior');
+ ok(tema==='playa','JUN-QA-093 lo elegido se guardó a la primera');await ctx.close()}
 await br.close();console.log(fails?('FALLARON '+fails):'TODO OK');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});
