@@ -149,7 +149,7 @@ const FOTO=ID+'/aaaaaaaaaaaaaaaa.jpg';
 {const {ctx,p}=await mk({juntada_ver:VER({tema:null,foto_path:FOTO}),juntada_asistentes:ASIS()},{url:INV});
  ok(await p.locator('#invite.con-foto .banner img').count()===1,'G3 sin tema pero con foto: la foto va como encabezado de la invitación sobria');await ctx.close()}
 {const {ctx,p}=await mk({juntada_ver:VER({tema:'cumple',foto_path:null}),juntada_asistentes:ASIS()},{url:INV});
- ok(await p.locator('#temaInv img').count()===0&&await p.locator('#temaInv svg').count()>=1,'G4 sin foto: queda la ilustración del tema');await ctx.close()}
+ ok(await p.locator('#temaInv img.pt-foto').count()===0&&await p.locator('#temaInv svg, #temaInv .pt-portada').count()>=1,'G4 sin foto: queda la portada o ilustración del tema');await ctx.close()}
 {const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==','base64');
  let subidas=[];
  const {ctx,p,calls}=await abrirOrg({juntada_ver:VER({tema:null,nombre:'Cumple de Ana',foto_path:null,foto_modo:'reemplaza'}),juntada_configurar_foto:b=>({foto_path:b.p_path,foto_modo:b.p_modo||'reemplaza'})});
@@ -206,7 +206,7 @@ for(const esquema of ['light','dark']){
 // ===== I) Temáticas nuevas (V1.19.22) =====
 for(const t of ['ochentas','noventas','rock','futbol','perrito','vintage']){
  const {ctx,p,errs}=await mk({juntada_ver:VER({tema:t}),juntada_asistentes:ASIS()},{url:INV,viewport:{width:360,height:740}});
- ok(await p.locator('#temaInv[data-tema="'+t+'"] svg.pt-escena-svg').count()===1,'I1 '+t+': se pinta con su ilustración');
+ ok(await p.locator('#temaInv[data-tema="'+t+'"] svg.pt-escena-svg, #temaInv[data-tema="'+t+'"] .pt-portada img').count()===1,'I1 '+t+': se pinta con su portada o ilustración');
  ok(await p.locator('#temaInv .pt-sticker').count()===0&&errs.length===0,'I2 '+t+': sin sticker ni errores');
  ok(await p.evaluate(()=>{const b=document.querySelector('#temaInv .pt-btn[data-r="voy"]').getBoundingClientRect();return b.bottom<=innerHeight}),'I3 '+t+': botones visibles sin scrollear');
  await ctx.close()}
@@ -221,7 +221,7 @@ for(const t of ['ochentas','noventas','rock','futbol','perrito','vintage']){
  ok(await p.locator('#temaInv .pt-chip[data-src=".js-date"]').isHidden(),'JUN-QA-067c no se repite la fecha en texto');
  ok(await p.locator('#temaInv .pt-perf').count()===1,'JUN-QA-068 hay un corte entre los datos y la respuesta');
  ok(await p.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('#temaInv .pt-tema__titulo')).fontSize)>=30),'JUN-QA-069 el título es grande (>=30 px)');
- ok(await p.evaluate(()=>document.querySelector('#temaInv svg.pt-escena-svg').getBoundingClientRect().height>=140),'JUN-QA-070 la ilustración ocupa una banda de ~150 px');
+ ok(await p.evaluate(()=>document.querySelector('#temaInv svg.pt-escena-svg, #temaInv .pt-portada').getBoundingClientRect().height>=140),'JUN-QA-070 la ilustración ocupa una banda de ~150 px');
  await ctx.close()}
 {const {ctx,p}=await mk({juntada_ver:VER({tema:'cumple',fecha:'',hora:''}),juntada_asistentes:ASIS()},{url:INV});
  ok(await p.locator('#temaInv .pt-fecha:not([hidden])').count()===0,'JUN-QA-071 sin día concreto no se inventa una fecha');await ctx.close()}
@@ -235,7 +235,7 @@ for(const pantalla of ['ready','share']){
  await p.locator('#invDisenoCard label.ic-tile',{hasText:'Playa'}).click();await p.waitForTimeout(600);
  const c=calls.filter(x=>x.fn==='juntada_configurar_invitacion');
  ok(c.length===1&&c[0].body.p_tema==='playa'&&c[0].body.p_recordatorio_horas===24,'JUN-QA-073 '+pantalla+': elegir un diseño lo guarda y no pisa el recordatorio');
- ok(await p.locator('#disPrev[data-tema="playa"] svg.pt-escena-svg').count()===1,'JUN-QA-074 '+pantalla+': vista previa con el diseño elegido');
+ ok(await p.locator('#disPrev[data-tema="playa"] .pt-portada img').count()===1,'JUN-QA-074 '+pantalla+': vista previa con el diseño elegido');
  ok(errs.length===0,'sin errores de página '+errs.join(';'));await ctx.close()}
 {const {ctx,p}=await abrirOrg({juntada_configurar_invitacion:{__err:'Tema inválido',__det:'JUN_TEMA_INVALIDO'}});
  await p.evaluate(()=>go('share'));await p.waitForTimeout(900);

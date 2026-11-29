@@ -133,6 +133,13 @@
     ochentas: ['80s', '80\'s', 'ochentas', 'años 80', 'retro'], noventas: ['90s', '90\'s', 'noventas', 'años 90'],
     rock: ['rock', 'recital', 'banda', 'metal'], futbol: ['fútbol', 'futbol', 'partido', 'mundial', 'cancha', 'picado'], perrito: ['perro', 'perrito', 'mascota', 'peludo'],
     vintage: ['vintage', 'años 70', '70s', 'flores', 'merienda', 'té'] };
+  /* v3.2: portadas de imagen (WebP 1200x600, ~30-90 KB, se baja solo la del tema elegido). Rock y Fútbol siguen con su ilustración hasta tener portada. */
+  var PORTADAS = { cumple: 1, asado: 1, previa: 1, playa: 1, ruta: 1, montana: 1, ochentas: 1, noventas: 1, perrito: 1, vintage: 1 };
+  function escenaHtml(k, t) {
+    if (!PORTADAS[k]) return t.escena;
+    var base = (global.PintoTemas && global.PintoTemas.portadaBase) || 'tokens/portadas/';
+    return '<div class="pt-portada"><img src="' + base + k + '.webp" alt="" decoding="async" loading="lazy" width="1200" height="600"></div>';
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function temaAutomatico(texto) {
     var t = String(texto || '').toLowerCase();
@@ -155,7 +162,7 @@
     }
     el.className = (el.className.replace(/\bpt-tema\b/g, '') + ' pt-tema').trim();
     el.setAttribute('data-tema', o.tema);
-    el.innerHTML = t.escena +
+    el.innerHTML = escenaHtml(o.tema, t) +
       '<div class="pt-tema__cuerpo"><div class="pt-tema__kicker">' + esc(o.kicker) + '</div>' +
       '<h2 class="pt-tema__titulo">' + esc(o.titulo) + '</h2><hr class="pt-regla">' +
       '<p class="pt-tema__frase" aria-live="polite">' + esc(r ? frase(o.tema, r) : '') + '</p>' +
@@ -171,7 +178,7 @@
     });
     return true;
   }
-  global.PintoTemas = { TEMAS: TEMAS, render: render, frase: frase, temaAutomatico: temaAutomatico, confeti: confeti,
+  global.PintoTemas = { portadaBase: 'tokens/portadas/', PORTADAS: PORTADAS, TEMAS: TEMAS, render: render, frase: frase, temaAutomatico: temaAutomatico, confeti: confeti,
     // Equivalencias de respuesta por app (UI común Voy / Aún no sé / No voy)
     desdeJuntada: { voy: 'voy', tal_vez: 'aun_no_se', no_puedo: 'no_voy' },
     aJuntada: { voy: 'voy', aun_no_se: 'tal_vez', no_voy: 'no_puedo' },
