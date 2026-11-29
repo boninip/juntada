@@ -10,8 +10,8 @@
 .pt-tema[data-tema="montana"]{--pt-bg:#E2E2D8;--pt-tx:#1F2B25;--pt-ac:#3E5E4C;--pt-on:#fff}
 .pt-tema[data-tema="ochentas"]{--pt-bg:#14012F;--pt-tx:#F5E9FF;--pt-ac:#FF4FA3;--pt-on:#1A1030;--pt-font:'Syncopate',system-ui,sans-serif;--pt-caso:uppercase;--pt-tam:22px;--pt-fecha:system-ui}
 .pt-tema[data-tema="noventas"]{--pt-bg:#F4EEE4;--pt-tx:#1B1B2F;--pt-ac:#E4572E;--pt-on:#fff;--pt-font:'Space Grotesk',system-ui,sans-serif;--pt-tam:34px;--pt-fecha:system-ui}
-.pt-tema[data-tema="rock"]{--pt-bg:#141414;--pt-tx:#F1EDE6;--pt-ac:#D6322E;--pt-on:#fff;--pt-font:'Bebas Neue',Impact,sans-serif;--pt-caso:uppercase;--pt-tam:38px;--pt-fecha:system-ui}
-.pt-tema[data-tema="futbol"]{--pt-bg:#0E3A2B;--pt-tx:#F4F7F2;--pt-ac:#E9C46A;--pt-on:#0E3A2B;--pt-font:'Oswald',Impact,sans-serif;--pt-caso:uppercase;--pt-tam:30px;--pt-fecha:system-ui}
+.pt-tema[data-tema="rock"]{--pt-bg:#531A12;--pt-tx:#F1EDE6;--pt-ac:#D6322E;--pt-on:#fff;--pt-font:'Bebas Neue',Impact,sans-serif;--pt-caso:uppercase;--pt-tam:38px;--pt-fecha:system-ui}
+.pt-tema[data-tema="futbol"]{--pt-bg:#0F3A24;--pt-tx:#F4F7F2;--pt-ac:#E9C46A;--pt-on:#0E3A2B;--pt-font:'Oswald',Impact,sans-serif;--pt-caso:uppercase;--pt-tam:30px;--pt-fecha:system-ui}
 .pt-tema[data-tema="perrito"]{--pt-bg:#FDEDD9;--pt-tx:#2A2A33;--pt-ac:#4F6D9A;--pt-on:#fff;--pt-font:'Nunito',system-ui,sans-serif;--pt-tam:34px;--pt-fecha:system-ui}
 .pt-tema[data-tema="vintage"]{--pt-bg:#FBE9C5;--pt-tx:#3A3326;--pt-ac:#4F7A9E;--pt-on:#fff}
 .pt-tema[data-tema="vintage"] .pt-tema__titulo{font-style:italic}

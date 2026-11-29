@@ -133,8 +133,8 @@
     ochentas: ['80s', '80\'s', 'ochentas', 'años 80', 'retro'], noventas: ['90s', '90\'s', 'noventas', 'años 90'],
     rock: ['rock', 'recital', 'banda', 'metal'], futbol: ['fútbol', 'futbol', 'partido', 'mundial', 'cancha', 'picado'], perrito: ['perro', 'perrito', 'mascota', 'peludo'],
     vintage: ['vintage', 'años 70', '70s', 'flores', 'merienda', 'té'] };
-  /* v3.2: portadas de imagen (WebP 1200x600, ~30-90 KB, se baja solo la del tema elegido). Rock y Fútbol siguen con su ilustración hasta tener portada. */
-  var PORTADAS = { cumple: 1, asado: 1, previa: 1, playa: 1, ruta: 1, montana: 1, ochentas: 1, noventas: 1, perrito: 1, vintage: 1 };
+  /* v3.2: portadas de imagen (WebP 1200x600, ~30-90 KB, se baja solo la del tema elegido). Las 12 temáticas tienen portada. */
+  var PORTADAS = { cumple: 1, asado: 1, previa: 1, playa: 1, ruta: 1, montana: 1, ochentas: 1, noventas: 1, perrito: 1, vintage: 1, rock: 1, futbol: 1 };
   function escenaHtml(k, t) {
     if (!PORTADAS[k]) return t.escena;
     var base = (global.PintoTemas && global.PintoTemas.portadaBase) || 'tokens/portadas/';
