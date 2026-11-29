@@ -52,3 +52,14 @@
 .pt-portada{position:relative;aspect-ratio:2/1;background:var(--pt-bg);overflow:hidden}.pt-portada img{display:block;width:100%;height:100%;object-fit:cover}
 .pt-portada:after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(transparent,var(--pt-bg))}
 .pt-portada+.pt-tema__cuerpo{margin-top:-26px;position:relative;z-index:1}
+
+/* v3.3 movimiento sutil (se apaga con «reducir movimiento») */
+@keyframes pt-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pt-zoom{from{transform:scale(1.09)}to{transform:scale(1)}}
+@keyframes pt-brillo{0%,100%{text-shadow:0 0 0 transparent}50%{text-shadow:0 0 18px color-mix(in srgb,var(--pt-ac) 70%,transparent)}}
+.pt-tema{animation:pt-in .5s cubic-bezier(.2,.7,.2,1) both}
+.pt-portada img{animation:pt-zoom 16s ease-out both;transform-origin:50% 60%}
+.pt-tema__kicker,.pt-tema__titulo,.pt-regla,.pt-fecha,.pt-chips,.pt-desc,.pt-perf,.pt-tema__botones{animation:pt-in .55s cubic-bezier(.2,.7,.2,1) both}
+.pt-tema__kicker{animation-delay:.08s}.pt-tema__titulo{animation-delay:.14s}.pt-regla{animation-delay:.2s}.pt-fecha{animation-delay:.26s}.pt-chips{animation-delay:.32s}.pt-desc{animation-delay:.36s}.pt-perf{animation-delay:.4s}.pt-tema__botones{animation-delay:.46s}
+.pt-tema[data-tema="ochentas"] .pt-tema__titulo{animation:pt-in .55s .14s cubic-bezier(.2,.7,.2,1) both,pt-brillo 4s 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.pt-tema,.pt-portada img,.pt-tema__kicker,.pt-tema__titulo,.pt-regla,.pt-fecha,.pt-chips,.pt-desc,.pt-perf,.pt-tema__botones,.pt-tema[data-tema="ochentas"] .pt-tema__titulo{animation:none!important}}

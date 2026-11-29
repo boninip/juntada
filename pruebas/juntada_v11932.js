@@ -260,4 +260,21 @@ for(const pantalla of ['ready','share']){
 {const o=await mk({juntada_ver:VER({tema:null,nombre:'Cumple de Ana'}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[]},{init:ORG});const p=o.p;
  await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1500);
  ok(await p.locator('#invConfigCard details.ic-sec[data-k="Tema"][open]').count()===1,'JUN-QA-082 sin tema y con sugerencia, Tema arranca abierta para poder usarla');await o.ctx.close()}
+
+// ===== M) Acciones compactas y movimiento (V1.19.32) =====
+{const o=await mk({juntada_ver:VER({tema:'cumple',nombre:'Cumple de Ana'}),juntada_ver_organizador:{id:ID,votacion_hasta:null},juntada_respuestas_organizador:[],juntada_solicitudes:[]},{init:ORG});const p=o.p;
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1800);
+ ok(await p.locator('#plazoCard details.plz').count()===1&&await p.locator('#plazoCard details.plz[open]').count()===0,'JUN-QA-085 Plazo de votación arranca colapsado');
+ ok((await p.locator('#plazoCard details.plz summary .r').innerText())==='Sin plazo','JUN-QA-086 el resumen del plazo dice «Sin plazo»');
+ ok(await p.locator('#plazoCard .ic-ico-row .ic-ico').count()===3,'JUN-QA-087 Compartir, Copiar link y Por mail van en una fila de íconos');
+ const hs=await p.locator('#plazoCard .ic-ico').evaluateAll(e=>e.map(x=>Math.round(x.getBoundingClientRect().top)));
+ ok(hs.every(h=>h===hs[0]),'JUN-QA-088 los tres íconos quedan en una sola fila');
+ await p.locator('#plazoCard details.plz summary').click();
+ ok(await p.locator('#plazoFijar').isVisible(),'JUN-QA-089 al abrir el plazo se ve «Fijar plazo»');await o.ctx.close()}
+{const {ctx,p}=await mk({juntada_ver:VER({tema:'cumple'}),juntada_asistentes:ASIS()},{url:INV});await p.waitForTimeout(1200);
+ ok((await p.locator('#temaInv .pt-tema__titulo').evaluate(e=>getComputedStyle(e).animationName))==='pt-in','JUN-QA-090 la tarjeta entra con una animación suave');await ctx.close()}
+{const br2=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const c2=await br2.newContext({viewport:{width:360,height:800},reducedMotion:'reduce'});const p2=await c2.newPage();
+ await p2.route('**/*',r=>r.continue());await p2.goto('http://127.0.0.1:8765/juntada/index.html');await p2.waitForTimeout(800);
+ const an=await p2.evaluate(()=>{const d=document.createElement('div');d.className='pt-tema';d.innerHTML='<h2 class="pt-tema__titulo">x</h2>';document.body.append(d);return getComputedStyle(d.firstChild).animationName});
+ ok(an==='none','JUN-QA-091 con «reducir movimiento» no hay animación');await br2.close()}
 await br.close();console.log(fails?('FALLARON '+fails):'TODO OK');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});
