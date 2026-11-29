@@ -148,6 +148,8 @@ const FOTO=ID+'/aaaaaaaaaaaaaaaa.jpg';
  ok(bb.x>eb.x+8&&bb.x+bb.width<eb.x+eb.width-8,'G2b el marco deja margen a los costados');await ctx.close()}
 {const {ctx,p}=await mk({juntada_ver:VER({tema:null,foto_path:FOTO}),juntada_asistentes:ASIS()},{url:INV});
  ok(await p.locator('#invite.con-foto .banner img').count()===1,'G3 sin tema pero con foto: la foto va como encabezado de la invitación sobria');await ctx.close()}
+{const {ctx,p}=await mk({juntada_ver:VER({tema:null,foto_path:null}),juntada_asistentes:ASIS()},{url:INV});await p.waitForTimeout(800);
+ ok(await p.locator('#invite .banner').isHidden(),'JUN-QA-084 invitado sin tema y sin foto: ya no aparece la foto de stock de encabezado');await ctx.close()}
 {const {ctx,p}=await mk({juntada_ver:VER({tema:'cumple',foto_path:null}),juntada_asistentes:ASIS()},{url:INV});
  ok(await p.locator('#temaInv img.pt-foto').count()===0&&await p.locator('#temaInv svg, #temaInv .pt-portada').count()>=1,'G4 sin foto: queda la portada o ilustración del tema');await ctx.close()}
 {const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==','base64');

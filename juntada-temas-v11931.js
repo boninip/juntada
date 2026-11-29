@@ -24,7 +24,7 @@ const css=document.createElement('style');
 css.textContent=[
 '.vh{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}',
 '#invite.inv-carga .pad{visibility:hidden}',
-'#event .banner{display:none!important}',
+'#event .banner,#invite:not(.con-tema):not(.con-foto) .banner{display:none!important}',
 '#invite.con-tema .banner,#invite.con-tema h1.js-name,#invite.con-tema .detail,#invite.con-tema .js-description,#invite.con-tema .rsvp-section{display:none}',
 '#invite.con-foto .banner{height:auto!important;min-height:0!important;padding:0!important;background:none!important;overflow:hidden}#invite.con-foto .banner img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}',
 '#temaInv{margin:0 0 12px}',
