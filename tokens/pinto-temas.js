@@ -135,10 +135,21 @@
     vintage: ['vintage', 'años 70', '70s', 'flores', 'merienda', 'té'] };
   /* v3.2: portadas de imagen (WebP 1200x600, ~30-90 KB, se baja solo la del tema elegido). Las 12 temáticas tienen portada. */
   var PORTADAS = { cumple: 1, asado: 1, previa: 1, playa: 1, ruta: 1, montana: 1, ochentas: 1, noventas: 1, perrito: 1, vintage: 1, rock: 1, futbol: 1 };
-  function escenaHtml(k, t) {
+  /* v3.3: portada con movimiento (opcional). Loop de 3,5 s, 720x360, sin sonido, ~70-270 KB. La imagen fija siempre está debajo; el video aparece encima cuando empieza a reproducirse. Las 12 temáticas tienen video. */
+  var VIDEOS = { cumple: 1, asado: 1, previa: 1, playa: 1, ruta: 1, montana: 1, ochentas: 1, noventas: 1, perrito: 1, vintage: 1, rock: 1, futbol: 1 };
+  function sinVideo() { var c = global.navigator && global.navigator.connection; return reduceMotion() || !!(c && c.saveData); }
+  function escenaHtml(k, t, animado) {
     if (!PORTADAS[k]) return t.escena;
     var base = (global.PintoTemas && global.PintoTemas.portadaBase) || 'tokens/portadas/';
-    return '<div class="pt-portada"><img src="' + base + k + '.webp" alt="" decoding="async" loading="lazy" width="1200" height="600"></div>';
+    var vid = (animado && VIDEOS[k] && !sinVideo()) ? '<video class="pt-video" muted loop playsinline autoplay preload="auto" aria-hidden="true" tabindex="-1" src="' + base + 'video/' + k + '.mp4"></video>' : '';
+    return '<div class="pt-portada' + (vid ? ' con-video' : '') + '"><img src="' + base + k + '.webp" alt="" decoding="async" loading="lazy" width="1200" height="600">' + vid + '</div>';
+  }
+  function activarVideos(el) {
+    Array.prototype.forEach.call(el.querySelectorAll('video.pt-video'), function (v) {
+      v.muted = true; v.defaultMuted = true; v.playsInline = true;
+      v.addEventListener('playing', function () { v.classList.add('on'); }, { once: true });
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function () { });
+    });
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function temaAutomatico(texto) {
@@ -162,7 +173,7 @@
     }
     el.className = (el.className.replace(/\bpt-tema\b/g, '') + ' pt-tema').trim();
     el.setAttribute('data-tema', o.tema);
-    el.innerHTML = escenaHtml(o.tema, t) +
+    el.innerHTML = escenaHtml(o.tema, t, o.animado) +
       '<div class="pt-tema__cuerpo"><div class="pt-tema__kicker">' + esc(o.kicker) + '</div>' +
       '<h2 class="pt-tema__titulo">' + esc(o.titulo) + '</h2><hr class="pt-regla">' +
       '<p class="pt-tema__frase" aria-live="polite">' + esc(r ? frase(o.tema, r) : '') + '</p>' +
@@ -176,9 +187,10 @@
         if (typeof o.onResponder === 'function') o.onResponder(v);
       });
     });
+    activarVideos(el);
     return true;
   }
-  global.PintoTemas = { portadaBase: 'tokens/portadas/', PORTADAS: PORTADAS, TEMAS: TEMAS, render: render, frase: frase, temaAutomatico: temaAutomatico, confeti: confeti,
+  global.PintoTemas = { portadaBase: 'tokens/portadas/', PORTADAS: PORTADAS, VIDEOS: VIDEOS, TEMAS: TEMAS, render: render, frase: frase, temaAutomatico: temaAutomatico, confeti: confeti,
     // Equivalencias de respuesta por app (UI común Voy / Aún no sé / No voy)
     desdeJuntada: { voy: 'voy', tal_vez: 'aun_no_se', no_puedo: 'no_voy' },
     aJuntada: { voy: 'voy', aun_no_se: 'tal_vez', no_voy: 'no_puedo' },
