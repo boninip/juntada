@@ -339,4 +339,26 @@ const idxDe=async(p,sel)=>p.evaluate(s=>{const a=document.getElementById('antes'
  await p.keyboard.press('Escape');
  await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(3200);await p.evaluate(()=>go('home'));await p.waitForTimeout(1200);
  ok(await p.locator('.j-bell i').first().isHidden(),'JUN-QA-112 al abrir la juntada, las novedades se dan por vistas');await ctx.close()}
+
+// ===== S) Mensaje corto en la tarjeta (V1.19.37) =====
+{const {ctx,p}=await mk({juntada_ver:VER({tema:'cumple',nombre:'Cumple de Ana',mensaje_tarjeta:'¡Traigan ganas de bailar!'}),juntada_asistentes:ASIS()},{url:INV});await p.waitForTimeout(1200);
+ ok((await p.locator('#temaInv .pt-msg').innerText())==='¡Traigan ganas de bailar!','JUN-QA-113 el invitado ve el mensaje corto en la tarjeta');await ctx.close()}
+{const {ctx,p}=await mk({juntada_ver:VER({tema:'cumple',nombre:'Cumple de Ana'}),juntada_asistentes:ASIS()},{url:INV});await p.waitForTimeout(1200);
+ ok(await p.locator('#temaInv .pt-msg').count()===0,'JUN-QA-114 sin mensaje no se agrega nada a la tarjeta');await ctx.close()}
+{const {ctx,p}=await mk({juntada_ver:VER({tema:null,nombre:'Cumple de Ana'}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[]},{init:ORG});
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1500);
+ ok(await p.locator('#icMsgTarjeta').count()===0,'JUN-QA-115 con una base sin la columna no se muestra el campo (no se rompe nada)');await ctx.close()}
+{let msg=null;const {ctx,p,calls}=await mk({juntada_ver:VER({tema:'cumple',nombre:'Cumple de Ana',mensaje_tarjeta:null}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[],juntada_configurar_invitacion:b=>({tema:b.p_tema,ocultar_asistentes:b.p_ocultar_asistentes,recordatorio_horas:b.p_recordatorio_horas}),juntada_configurar_mensaje:b=>{msg=b.p_mensaje;return {mensaje_tarjeta:b.p_mensaje}}},{init:ORG});
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1500);
+ ok(await p.locator('#invConfigCard details[data-k="Mensaje"]').count()===1&&/Sin mensaje/.test(await p.locator('#invConfigCard details[data-k="Mensaje"] summary .r').innerText()),'JUN-QA-116 aparece la sección «Mensaje corto», plegada y con «Sin mensaje»');
+ await p.locator('#invConfigCard details[data-k="Mensaje"] summary').click();
+ ok((await p.locator('#icMsgTarjeta').getAttribute('maxlength'))==='120','JUN-QA-117 el mensaje tiene tope de 120 caracteres');
+ await p.fill('#icMsgTarjeta','Llevá algo para tomar');await p.waitForTimeout(700);
+ ok((await p.locator('#icMsgCont').innerText())==='21','JUN-QA-118 el contador cuenta lo que escribís');
+ ok((await p.locator('#icPrev .pt-msg').innerText())==='Llevá algo para tomar','JUN-QA-119 la vista previa muestra el mensaje');
+ ok(await p.locator('#icGuardar').isEnabled(),'JUN-QA-120 escribir el mensaje cuenta como cambio por guardar');
+ await p.click('#organizerSaveAction');await p.waitForTimeout(800);
+ ok(msg==='Llevá algo para tomar','JUN-QA-121 «Guardar cambios» guarda el mensaje con juntada_configurar_mensaje');
+ await p.fill('#icMsgTarjeta','');await p.waitForTimeout(600);await p.click('#organizerSaveAction');await p.waitForTimeout(800);
+ ok(msg===null,'JUN-QA-122 vaciar el campo borra el mensaje (se envía null)');await ctx.close()}
 await br.close();console.log(fails?('FALLARON '+fails):'TODO OK');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});
