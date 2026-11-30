@@ -379,4 +379,31 @@ const idxDe=async(p,sel)=>p.evaluate(s=>{const a=document.getElementById('antes'
  await p.click('#organizerSaveAction');await p.waitForTimeout(800);
  ok(ocu===true,'JUN-QA-128 «Guardar cambios» guarda la privacidad desde su nuevo lugar');
  await p.evaluate(()=>{window.__juntadaPriv=null});await ctx.close()}
+
+// ===== U) Portada con movimiento (V1.19.39) =====
+{const {ctx,p}=await mk({juntada_ver:VER({tema:'playa',nombre:'Pileta',tema_animado:true}),juntada_asistentes:ASIS()},{url:INV});await p.waitForTimeout(1500);
+ ok(await p.locator('#temaInv video.pt-video').count()===1&&(await p.locator('#temaInv video.pt-video').getAttribute('src')).endsWith('tokens/portadas/video/playa.mp4'),'JUN-QA-129 con «Con movimiento» activado, el invitado recibe el video del tema');
+ ok(await p.locator('#temaInv .pt-portada img').count()===1,'JUN-QA-130 la imagen fija sigue debajo del video (respaldo)');await ctx.close()}
+{const {ctx,p}=await mk({juntada_ver:VER({tema:'playa',nombre:'Pileta',tema_animado:false}),juntada_asistentes:ASIS()},{url:INV});await p.waitForTimeout(1200);
+ ok(await p.locator('#temaInv video').count()===0,'JUN-QA-131 por defecto la portada es fija (no se baja ningún video)');await ctx.close()}
+{const {ctx,p}=await mk({juntada_ver:VER({tema:'noventas',nombre:'Fiesta',tema_animado:true}),juntada_asistentes:ASIS()},{url:INV});await p.waitForTimeout(1200);
+ ok(await p.locator('#temaInv video').count()===1,'JUN-QA-132 Noventas también tiene su video');
+ const n=await p.evaluate(()=>{const v=PintoTemas.VIDEOS;const g=v.noventas;delete v.noventas;const d=document.createElement('div');PintoTemas.render(d,{tema:'noventas',titulo:'x',animado:true});v.noventas=g;return d.querySelectorAll('video').length});
+ ok(n===0,'JUN-QA-132b un tema que no tenga video se ve fijo aunque esté el tilde');await ctx.close()}
+{const br2=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const c2=await br2.newContext({viewport:{width:360,height:800},reducedMotion:'reduce'});const p2=await c2.newPage();
+ await p2.goto('http://127.0.0.1:8765/juntada/index.html');await p2.waitForTimeout(800);
+ const n=await p2.evaluate(()=>{const d=document.createElement('div');window.PintoTemas.render(d,{tema:'playa',titulo:'x',animado:true});return d.querySelectorAll('video').length});
+ ok(n===0,'JUN-QA-133 con «reducir movimiento» no se carga el video');await br2.close()}
+{const files=require('fs').readdirSync('/home/claude/juntada/tokens/portadas/video').filter(f=>f.endsWith('.mp4'));
+ ok(files.length===12&&files.every(f=>require('fs').statSync('/home/claude/juntada/tokens/portadas/video/'+f).size<400000),'JUN-QA-134 hay 12 videos de menos de 400 KB cada uno (uno por tema)')}
+{let anim=null;const {ctx,p}=await mk({juntada_ver:VER({tema:'playa',nombre:'Pileta',tema_animado:false,mensaje_tarjeta:null}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[],juntada_configurar_invitacion:b=>({tema:b.p_tema,ocultar_asistentes:b.p_ocultar_asistentes,recordatorio_horas:b.p_recordatorio_horas}),juntada_configurar_animacion:b=>{anim=b.p_animado;return {tema_animado:b.p_animado}}},{init:ORG});
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1800);
+ await p.locator('#invConfigCard details[data-k="Tema"] summary').click();
+ ok(await p.locator('#icAnimBox').isVisible(),'JUN-QA-135 el tilde «Con movimiento» aparece en la sección Tema');
+ await p.locator('#icAnimado').check();await p.waitForTimeout(500);
+ ok(await p.locator('#icPrev video').count()===1,'JUN-QA-136 la vista previa muestra el movimiento al activarlo');
+ await p.click('#organizerSaveAction');await p.waitForTimeout(800);
+ ok(anim===true,'JUN-QA-137 «Guardar cambios» guarda el tilde con juntada_configurar_animacion');
+ await p.evaluate(()=>{delete PintoTemas.VIDEOS.noventas});await p.locator('#invConfigCard .ic-tile',{hasText:'Noventas'}).first().click();await p.waitForTimeout(400);
+ ok(await p.locator('#icAnimBox').isHidden(),'JUN-QA-138 al elegir un tema sin video, el tilde se oculta');await ctx.close()}
 await br.close();console.log(fails?('FALLARON '+fails):'TODO OK');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

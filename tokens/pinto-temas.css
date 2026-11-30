@@ -63,3 +63,6 @@
 .pt-tema__kicker{animation-delay:.08s}.pt-tema__titulo{animation-delay:.14s}.pt-regla{animation-delay:.2s}.pt-fecha{animation-delay:.26s}.pt-chips{animation-delay:.32s}.pt-desc{animation-delay:.36s}.pt-perf{animation-delay:.4s}.pt-tema__botones{animation-delay:.46s}
 .pt-tema[data-tema="ochentas"] .pt-tema__titulo{animation:pt-in .55s .14s cubic-bezier(.2,.7,.2,1) both,pt-brillo 4s 1.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.pt-tema,.pt-portada img,.pt-tema__kicker,.pt-tema__titulo,.pt-regla,.pt-fecha,.pt-chips,.pt-desc,.pt-perf,.pt-tema__botones,.pt-tema[data-tema="ochentas"] .pt-tema__titulo{animation:none!important}}
+
+/* v3.3 portada con movimiento */
+.pt-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease}.pt-video.on{opacity:1}.pt-portada.con-video img{animation:none!important}
