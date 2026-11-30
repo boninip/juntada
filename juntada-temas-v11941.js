@@ -255,7 +255,7 @@ async function iniciarInvitado(){
 const RECS=[[0,'Sin recordatorio'],[2,'2 h antes'],[12,'12 h antes'],[24,'24 h antes'],[48,'48 h antes'],[72,'3 días antes'],[168,'1 semana antes']];
 const MSG_CFG={JUN_MENSAJE_LARGO:'El mensaje puede tener hasta 120 caracteres.',JUN_NO_AUTORIZADO:'Solo quien organiza puede cambiar esto.',JUN_TEMA_INVALIDO:'Esa temática todavía no está activada en la base. Podés verla en la vista previa, pero no guardarla.',JUN_RECORDATORIO_INVALIDO:'El recordatorio va de 0 a 168 horas.',JUN_NO_DISPONIBLE:'Este evento ya no está disponible.',
  JUN_FOTO_INVALIDA:'Esa foto no es válida.',JUN_FOTO_NO_SUBIDA:'La foto no llegó a subirse. Probá de nuevo.',JUN_FOTO_MODO_INVALIDO:'Ese modo no existe.'};
-let cfg=null,snap='',fotoLocal=null;
+let cfg=null,snap='',fotoLocal=null;window.__juntadaTemaFn=()=>cfg&&cfg.tema&&window.PintoTemas&&window.PintoTemas.TEMAS[cfg.tema]?cfg.tema:null;
 function cardCfg(){
  let c=$('invConfigCard');
  if(!c){const a=document.querySelector('#event .organizer-actions');if(!a)return null;c=document.createElement('div');c.id='invConfigCard';c.className='card';a.before(c)}

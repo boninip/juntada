@@ -34,7 +34,7 @@ async function cargarInvitado(){
 }
 /* ---------- Organizador ---------- */
 let orgDatos=null;
-const link=()=>location.origin+location.pathname+'?invite='+encodeURIComponent(remoteEvent.codigo||'');
+const link=()=>window.juntadaLinkInvitacion(remoteEvent.codigo||'');
 function textoRecordar(){
  const nom=(typeof saved!=='undefined'&&saved.name)||'la juntada';
  const h=orgDatos&&orgDatos.votacion_hasta&&!orgDatos.votacion_cerrada?' Se puede votar hasta el '+fmt(orgDatos.votacion_hasta)+'.':'';
