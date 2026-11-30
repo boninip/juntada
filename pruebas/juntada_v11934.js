@@ -288,4 +288,16 @@ for(const pantalla of ['ready','share']){
  await p.waitForTimeout(2200);
  ok((await p.evaluate(()=>(document.querySelector('#invDisenoCard input:checked')||{}).value))==='playa','JUN-QA-092 si la carga llega tarde, la tarjeta elegida no vuelve a la anterior');
  ok(tema==='playa','JUN-QA-093 lo elegido se guardó a la primera');await ctx.close()}
+
+// ===== O) «Usar» no pisa tu elección (V1.19.34) =====
+{const {ctx,p}=await mk({juntada_ver:VER({tema:null,nombre:'Asado de Ana'}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[]},{init:ORG});
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1500);
+ ok(/Usar «Cumple»/.test(await p.locator('#icUsar').innerText()),'JUN-QA-094 el botón dice cuál tema usa («Usar «Cumple»»)');
+ await p.locator('#invConfigCard .ic-tile',{hasText:'Playa'}).first().click();await p.waitForTimeout(300);
+ ok(await p.locator('#icSug').count()===0,'JUN-QA-095 al elegir otro tema, desaparece la sugerencia');
+ ok((await p.evaluate(()=>document.querySelector('#invConfigCard input[name=icTema]:checked').value))==='playa','JUN-QA-096 queda elegido el tema que tocaste');await ctx.close()}
+{const {ctx,p}=await mk({juntada_ver:VER({tema:null,nombre:'Asado de Ana'}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[]},{init:ORG});
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1500);
+ await p.locator('#icUsar').click();await p.waitForTimeout(300);
+ ok((await p.evaluate(()=>document.querySelector('#invConfigCard input[name=icTema]:checked').value))==='cumple','JUN-QA-097 «Usar» aplica la sugerida');await ctx.close()}
 await br.close();console.log(fails?('FALLARON '+fails):'TODO OK');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});
