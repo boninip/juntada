@@ -437,4 +437,15 @@ const idxDe=async(p,sel)=>p.evaluate(s=>{const a=document.getElementById('antes'
  await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1800);
  const l=await p.evaluate(()=>window.juntadaLinkInvitacion('ABC'));
  ok(/\/juntada\/\?invite=ABC&v=67$/.test(l)&&!l.includes('/t/'),'JUN-QA-146 sin tema elegido, el link es el de siempre ('+l+')');await ctx.close()}
+
+// ===== X) Íconos en Plazo e Invitación; Actividad con ícono propio (V1.19.42) =====
+{const {ctx,p}=await mk({juntada_ver:VER({tema:'playa',nombre:'Pileta',mensaje_tarjeta:null}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[]},{init:ORG});
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1800);
+ ok(await p.locator('#plazoCard summary .fold-icon svg').count()===1,'JUN-QA-147 «Plazo de votación» tiene ícono como las demás tarjetas');
+ ok(await p.locator('#invConfigCard .ic-head .fold-icon svg').count()===1,'JUN-QA-148 «Invitación» tiene ícono como las demás tarjetas');
+ const w=await p.evaluate(()=>[...document.querySelectorAll('#event .organizer-card-fold .fold-icon,#plazoCard .fold-icon,#invConfigCard .fold-icon')].map(e=>Math.round(e.getBoundingClientRect().width)).filter(x=>x>0));
+ ok(w.length>=6&&w.every(x=>x===35),'JUN-QA-149 todos los íconos miden lo mismo ('+w.join(',')+')');
+ const ic=await p.evaluate(()=>{const g=n=>{const e=document.querySelector('[data-fold="'+n+'"] .fold-icon svg');return e?e.innerHTML:''};return [g('activity'),g('details')||g('detail')]});
+ ok(ic[0]&&ic[0]!==ic[1],'JUN-QA-150 Actividad y Detalles ya no repiten el mismo ícono');
+ await p.screenshot({path:'/tmp/iconos.png',fullPage:false});await ctx.close()}
 await br.close();console.log(fails?('FALLARON '+fails):'TODO OK');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

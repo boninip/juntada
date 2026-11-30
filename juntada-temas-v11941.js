@@ -340,7 +340,7 @@ function pintarCfg(){
  const rec=cfg.recordatorio_horas==null?24:cfg.recordatorio_horas;
  const recs=RECS.some(r=>r[0]===rec)?RECS:RECS.concat([[rec,rec+' h antes']]);
  const tiles=tilesHtml('icTema',cfg.tema||'',sug);
- c.innerHTML='<h3 style="margin:0 0 4px">Invitación</h3><p class="sub" style="margin:0">Elegí cómo se ve para quienes la abren.</p>'
+ c.innerHTML='<div class="ic-head"><span class="fold-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><div><h3 style="margin:0 0 2px">Invitación</h3><p class="sub" style="margin:0">Elegí cómo se ve para quienes la abren.</p></div></div>'
   +'<fieldset><legend>Tema</legend><div class="ic-tiles" role="radiogroup" aria-label="Tema">'+tiles+'</div>'
   +(('tema_animado' in cfg)?'<label class="ic-switch" id="icAnimBox" style="margin-top:10px"'+(tieneVideo(cfg.tema||'')?'':' hidden')+'><input type="checkbox" id="icAnimado"'+(cfg.tema_animado?' checked':'')+'><span>Con movimiento: la portada se anima. Si el celular ahorra datos o reduce movimiento, se ve fija.</span></label>':'')
   +(sug&&sug!==(cfg.tema||'')?'<p class="field-hint" id="icSug" style="margin-top:12px"><button type="button" class="btn outline" id="icUsar" style="min-height:44px;margin:0">Usar la sugerida: «'+esc(T[sug].nombre)+'»</button></p>':'')+'</fieldset>'
