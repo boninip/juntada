@@ -406,4 +406,16 @@ const idxDe=async(p,sel)=>p.evaluate(s=>{const a=document.getElementById('antes'
  ok(anim===true,'JUN-QA-137 «Guardar cambios» guarda el tilde con juntada_configurar_animacion');
  await p.evaluate(()=>{delete PintoTemas.VIDEOS.noventas});await p.locator('#invConfigCard .ic-tile',{hasText:'Noventas'}).first().click();await p.waitForTimeout(400);
  ok(await p.locator('#icAnimBox').isHidden(),'JUN-QA-138 al elegir un tema sin video, el tilde se oculta');await ctx.close()}
+
+// ===== V) El movimiento no se pierde y «Abrir como invitado» guarda antes (V1.19.40) =====
+{let anim=null,abrio=0,orden=[];const {ctx,p}=await mk({juntada_ver:VER({tema:'playa',nombre:'Pileta',tema_animado:false,mensaje_tarjeta:null}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[],juntada_configurar_invitacion:b=>({tema:b.p_tema,ocultar_asistentes:b.p_ocultar_asistentes,recordatorio_horas:b.p_recordatorio_horas}),juntada_configurar_animacion:b=>{anim=b.p_animado;orden.push('guardar');return {tema_animado:b.p_animado}}},{init:ORG});
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1800);
+ await p.evaluate(()=>{window.openGuestTest=()=>{window.__abrio=(window.__abrio||0)+1}});
+ await p.locator('#invConfigCard details[data-k="Tema"] summary').click();
+ await p.locator('#icAnimado').check();await p.waitForTimeout(400);
+ await p.locator('#invConfigCard .ic-tile',{hasText:'Base sobria'}).first().click();await p.waitForTimeout(300);
+ await p.locator('#invConfigCard .ic-tile',{hasText:'Ruta'}).first().click();await p.waitForTimeout(600);
+ ok(await p.locator('#icAnimado').isChecked()&&await p.locator('#icPrev video').count()===1,'JUN-QA-139 pasar por un tema sin video no apaga el tilde «Con movimiento»');
+ await p.click('#icAbrirInv');await p.waitForTimeout(1200);
+ ok(anim===true&&(await p.evaluate(()=>window.__abrio))===1,'JUN-QA-140 «Abrir como la ve un invitado» guarda lo pendiente (incluido el movimiento) y recién ahí abre');await ctx.close()}
 await br.close();console.log(fails?('FALLARON '+fails):'TODO OK');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});
