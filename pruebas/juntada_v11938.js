@@ -249,10 +249,10 @@ for(const pantalla of ['ready','share']){
 {const o=await mk({juntada_ver:VER({tema:'rock',nombre:'Cumple de Ana',recordatorio_horas:48,ocultar_asistentes:true,foto_path:null,foto_modo:'reemplaza'}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[]},{init:ORG});const p=o.p;
  await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1500);
  ok(await p.locator('#event .banner').isHidden(),'JUN-QA-083 la pantalla del evento ya no muestra la foto de encabezado');
- ok(await p.locator('#invConfigCard details.ic-sec').count()===4,'JUN-QA-077 cuatro secciones colapsables (Tema, Foto, Quién va, Recordatorio)');
+ ok(await p.locator('#invConfigCard details.ic-sec').count()===3,'JUN-QA-077 tres secciones colapsables (Tema, Foto, Recordatorios); «Quién va» pasó a Acceso y privacidad');
  ok(await p.locator('#invConfigCard details.ic-sec[open]').count()===0,'JUN-QA-078 con tema ya elegido, todas arrancan cerradas');
  const rs=await p.locator('#invConfigCard details.ic-sec summary .r').allInnerTexts();
- ok(rs[0]==='Rock'&&rs[2]==='Nombres ocultos'&&rs[3]==='48 h antes','JUN-QA-079 cada sección muestra su resumen: '+rs.join(' | '));
+ ok(rs[0]==='Rock'&&rs[2]==='48 h antes'&&await p.locator('#ingCard #icOcultar').isChecked(),'JUN-QA-079 cada sección muestra su resumen: '+rs.join(' | '));
  await p.locator('#invConfigCard details.ic-sec[data-k="Tema"] summary').click();
  ok(await p.locator('#invConfigCard details.ic-sec[data-k="Tema"] label.ic-tile:has(input[value="ruta"])').isVisible(),'JUN-QA-080 al abrir Tema se ven las miniaturas');
  await p.locator('#invConfigCard label.ic-tile:has(input[value="ruta"])').click();
@@ -266,9 +266,12 @@ for(const pantalla of ['ready','share']){
  await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1800);
  ok(await p.locator('#plazoCard details.plz').count()===1&&await p.locator('#plazoCard details.plz[open]').count()===0,'JUN-QA-085 Plazo de votación arranca colapsado');
  ok((await p.locator('#plazoCard details.plz summary .r').innerText())==='Sin plazo','JUN-QA-086 el resumen del plazo dice «Sin plazo»');
- ok(await p.locator('#plazoCard .ic-ico-row .ic-ico').count()===3,'JUN-QA-087 Compartir, Copiar link y Por mail van en una fila de íconos');
- const hs=await p.locator('#plazoCard .ic-ico').evaluateAll(e=>e.map(x=>Math.round(x.getBoundingClientRect().top)));
- ok(hs.every(h=>h===hs[0]),'JUN-QA-088 los tres íconos quedan en una sola fila');
+ ok(await p.locator('#plazoCard .ic-ico-row .ic-ico').count()===0,'JUN-QA-087 la tarjeta del plazo ya no repite Compartir / Copiar link / Por mail');
+ await p.evaluate(()=>go('share'));await p.waitForTimeout(500);
+ ok(await p.locator('#recShareBox .ic-ico').count()===3,'JUN-QA-087b el recordatorio manual vive en Compartir, en una fila de íconos');await p.evaluate(()=>go('event'));await p.waitForTimeout(500);
+ await p.evaluate(()=>go('share'));await p.waitForTimeout(500);
+ const hs=await p.locator('#recShareBox .ic-ico').evaluateAll(e=>e.map(x=>Math.round(x.getBoundingClientRect().top)));
+ ok(hs.every(h=>h===hs[0]),'JUN-QA-088 los tres íconos quedan en una sola fila');await p.evaluate(()=>go('event'));await p.waitForTimeout(600);
  await p.locator('#plazoCard details.plz summary').click();
  ok(await p.locator('#plazoFijar').isVisible(),'JUN-QA-089 al abrir el plazo se ve «Fijar plazo»');await o.ctx.close()}
 {const {ctx,p}=await mk({juntada_ver:VER({tema:'cumple'}),juntada_asistentes:ASIS()},{url:INV});await p.waitForTimeout(1200);
@@ -339,4 +342,41 @@ const idxDe=async(p,sel)=>p.evaluate(s=>{const a=document.getElementById('antes'
  await p.keyboard.press('Escape');
  await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(3200);await p.evaluate(()=>go('home'));await p.waitForTimeout(1200);
  ok(await p.locator('.j-bell i').first().isHidden(),'JUN-QA-112 al abrir la juntada, las novedades se dan por vistas');await ctx.close()}
+
+// ===== S) Mensaje corto en la tarjeta (V1.19.37) =====
+{const {ctx,p}=await mk({juntada_ver:VER({tema:'cumple',nombre:'Cumple de Ana',mensaje_tarjeta:'¡Traigan ganas de bailar!'}),juntada_asistentes:ASIS()},{url:INV});await p.waitForTimeout(1200);
+ ok((await p.locator('#temaInv .pt-msg').innerText())==='¡Traigan ganas de bailar!','JUN-QA-113 el invitado ve el mensaje corto en la tarjeta');await ctx.close()}
+{const {ctx,p}=await mk({juntada_ver:VER({tema:'cumple',nombre:'Cumple de Ana'}),juntada_asistentes:ASIS()},{url:INV});await p.waitForTimeout(1200);
+ ok(await p.locator('#temaInv .pt-msg').count()===0,'JUN-QA-114 sin mensaje no se agrega nada a la tarjeta');await ctx.close()}
+{const {ctx,p}=await mk({juntada_ver:VER({tema:null,nombre:'Cumple de Ana'}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[]},{init:ORG});
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1500);
+ ok(await p.locator('#icMsgTarjeta').count()===0,'JUN-QA-115 con una base sin la columna no se muestra el campo (no se rompe nada)');await ctx.close()}
+{let msg=null;const {ctx,p,calls}=await mk({juntada_ver:VER({tema:'cumple',nombre:'Cumple de Ana',mensaje_tarjeta:null}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[],juntada_configurar_invitacion:b=>({tema:b.p_tema,ocultar_asistentes:b.p_ocultar_asistentes,recordatorio_horas:b.p_recordatorio_horas}),juntada_configurar_mensaje:b=>{msg=b.p_mensaje;return {mensaje_tarjeta:b.p_mensaje}}},{init:ORG});
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1500);
+ ok(await p.locator('#invConfigCard details[data-k="Mensaje"]').count()===1&&/Sin mensaje/.test(await p.locator('#invConfigCard details[data-k="Mensaje"] summary .r').innerText()),'JUN-QA-116 aparece la sección «Mensaje corto», plegada y con «Sin mensaje»');
+ await p.locator('#invConfigCard details[data-k="Mensaje"] summary').click();
+ ok((await p.locator('#icMsgTarjeta').getAttribute('maxlength'))==='120','JUN-QA-117 el mensaje tiene tope de 120 caracteres');
+ await p.fill('#icMsgTarjeta','Llevá algo para tomar');await p.waitForTimeout(700);
+ ok((await p.locator('#icMsgCont').innerText())==='21','JUN-QA-118 el contador cuenta lo que escribís');
+ ok((await p.locator('#icPrev .pt-msg').innerText())==='Llevá algo para tomar','JUN-QA-119 la vista previa muestra el mensaje');
+ ok(await p.locator('#icGuardar').isEnabled(),'JUN-QA-120 escribir el mensaje cuenta como cambio por guardar');
+ await p.click('#organizerSaveAction');await p.waitForTimeout(800);
+ ok(msg==='Llevá algo para tomar','JUN-QA-121 «Guardar cambios» guarda el mensaje con juntada_configurar_mensaje');
+ await p.fill('#icMsgTarjeta','');await p.waitForTimeout(600);await p.click('#organizerSaveAction');await p.waitForTimeout(800);
+ ok(msg===null,'JUN-QA-122 vaciar el campo borra el mensaje (se envía null)');await ctx.close()}
+
+// ===== T) Sin duplicados (V1.19.38) =====
+{let ocu=null;const {ctx,p}=await mk({juntada_ver:VER({tema:'cumple',nombre:'Cumple de Ana',mensaje_tarjeta:null}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[],juntada_configurar_invitacion:b=>{ocu=b.p_ocultar_asistentes;return {tema:b.p_tema,ocultar_asistentes:b.p_ocultar_asistentes,recordatorio_horas:b.p_recordatorio_horas}}},{init:ORG});
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(2000);
+ ok(/Acceso y privacidad/.test(await p.locator('#ingCard h3').first().innerText())&&await p.locator('#ingCard #icOcultar').count()===1,'JUN-QA-123 «Quién puede entrar» y «Quién va» son una sola tarjeta: Acceso y privacidad');
+ ok(await p.locator('#invConfigCard #icOcultar').count()===0&&!/Quién va/.test(await p.locator('#invConfigCard').innerText()),'JUN-QA-124 la tarjeta Invitación ya no repite «Quién va»');
+ ok(!/Vista invitado/.test(await p.locator('.organizer-actions').innerText())&&await p.locator('#icAbrirInv').count()===1,'JUN-QA-125 «Vista invitado» se unificó con la vista previa de la tarjeta');
+ await p.evaluate(()=>go('share'));await p.waitForTimeout(500);
+ ok(!/Probar como invitado/.test(await p.locator('#share').innerText()),'JUN-QA-126 Compartir ya no repite «Probar como invitado»');
+ await p.evaluate(()=>go('event'));await p.waitForTimeout(600);
+ await p.locator('#ingCard #icOcultar').check();await p.waitForTimeout(300);
+ ok(await p.locator('#icGuardar').isEnabled(),'JUN-QA-127 tildar «ocultar nombres» en Acceso y privacidad cuenta como cambio por guardar');
+ await p.click('#organizerSaveAction');await p.waitForTimeout(800);
+ ok(ocu===true,'JUN-QA-128 «Guardar cambios» guarda la privacidad desde su nuevo lugar');
+ await p.evaluate(()=>{window.__juntadaPriv=null});await ctx.close()}
 await br.close();console.log(fails?('FALLARON '+fails):'TODO OK');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});
