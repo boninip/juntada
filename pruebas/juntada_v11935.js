@@ -96,7 +96,7 @@ async function abrirOrg(sc,over={}){const o=await mk(Object.assign({juntada_ver:
  await p.click('#icUsar');ok(await p.locator('#invConfigCard input[name="icTema"]:checked').getAttribute('value')==='cumple','D4 «Usar» elige el tema sugerido');
  ok(await p.locator('#icPrev[data-tema="cumple"]').count()===1,'D5 hay vista previa del tema');
  ok(await p.locator('#icGuardar').isEnabled(),'D5b al cambiar algo, se habilita guardar');
- await p.locator('#icOcultar').check();await p.locator('label.ic-chip:has(input[name="icRec"][value="0"])').click();await p.click('#icGuardar');await p.waitForTimeout(600);
+ await p.locator('#icOcultar').check();await p.locator('label.ic-chip:has(input[name="icRec"][value="0"])').click();await p.click('#organizerSaveAction');await p.waitForTimeout(600);
  const c=nlast(calls,'juntada_configurar_invitacion');
  ok(c.length===1&&c[0].body.p_juntada===ID&&c[0].body.p_organizador===TOK&&c[0].body.p_tema==='cumple'&&c[0].body.p_ocultar_asistentes===true&&c[0].body.p_recordatorio_horas===0,'D6 guarda tema, ocultar y recordatorio 0 (apagado)');
  ok(await p.locator('#icGuardar').isDisabled(),'D6b tras guardar vuelve a «sin cambios»');
@@ -110,7 +110,7 @@ async function abrirOrg(sc,over={}){const o=await mk(Object.assign({juntada_ver:
  ok(await p.locator('#icAviso').isHidden(),'D11 con fecha_confirmada concreta no hay aviso');
  ok(await p.locator('#invConfigCard input[name="icTema"]:checked').getAttribute('value')==='playa','D12 muestra el tema actual');await ctx.close()}
 {const {ctx,p}=await abrirOrg({juntada_configurar_invitacion:{__err:'Acceso no autorizado',__det:'JUN_NO_AUTORIZADO'}});
- await p.locator('label.ic-tile:has(input[value="ruta"])').click();await p.click('#icGuardar');await p.waitForTimeout(500);
+ await p.locator('label.ic-tile:has(input[value="ruta"])').click();await p.click('#organizerSaveAction');await p.waitForTimeout(500);
  ok(/Solo quien organiza/.test(await p.locator('#icMsg').innerText()),'D13 error JUN_NO_AUTORIZADO explicado por código');await ctx.close()}
 
 // ===== E) Campanita: recordatorios, plazo, fecha =====
@@ -292,7 +292,7 @@ for(const pantalla of ['ready','share']){
 // ===== O) «Usar» no pisa tu elección (V1.19.34) =====
 {const {ctx,p}=await mk({juntada_ver:VER({tema:null,nombre:'Asado de Ana'}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[]},{init:ORG});
  await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1500);
- ok(/Usar «Cumple»/.test(await p.locator('#icUsar').innerText()),'JUN-QA-094 el botón dice cuál tema usa («Usar «Cumple»»)');
+ ok(/Usar la sugerida: «Cumple»/.test(await p.locator('#icUsar').innerText()),'JUN-QA-094 el botón dice cuál tema usa («Usar «Cumple»»)');
  await p.locator('#invConfigCard .ic-tile',{hasText:'Playa'}).first().click();await p.waitForTimeout(300);
  ok(await p.locator('#icSug').count()===0,'JUN-QA-095 al elegir otro tema, desaparece la sugerencia');
  ok((await p.evaluate(()=>document.querySelector('#invConfigCard input[name=icTema]:checked').value))==='playa','JUN-QA-096 queda elegido el tema que tocaste');await ctx.close()}
@@ -300,4 +300,15 @@ for(const pantalla of ['ready','share']){
  await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1500);
  await p.locator('#icUsar').click();await p.waitForTimeout(300);
  ok((await p.evaluate(()=>document.querySelector('#invConfigCard input[name=icTema]:checked').value))==='cumple','JUN-QA-097 «Usar» aplica la sugerida');await ctx.close()}
+
+// ===== P) Sin repetidos (V1.19.35) =====
+{const {ctx,p}=await mk({juntada_ver:VER({tema:null,nombre:'Cumple de Ana'}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:[],juntada_solicitudes:[],juntada_configurar_invitacion:b=>({tema:b.p_tema,ocultar_asistentes:b.p_ocultar_asistentes,recordatorio_horas:b.p_recordatorio_horas})},{init:ORG});
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1500);
+ ok(!(await p.locator('.organizer-todo').isVisible()),'JUN-QA-098 el resumen «Por resolver» ya no se muestra (el estado está en cada tarjeta)');
+ ok(await p.locator('#placesCard #organizerPlace').count()===1&&await p.locator('.event-details-card #organizerPlace').count()===0,'JUN-QA-099 «Lugar confirmado» vive solo en la tarjeta Lugar');
+ ok(!/Lugar/.test(await p.locator('[data-fold-summary="details"]').innerText()),'JUN-QA-100 Detalles resume solo nombre y horario');
+ ok(!(await p.locator('#icSug').innerText()).includes('te sugerimos'),'JUN-QA-101 la sugerencia es solo la insignia y un botón');
+ ok(!(await p.locator('#icGuardar').isVisible())&&await p.locator('#organizerSaveAction').isVisible(),'JUN-QA-102 hay un único botón de guardar');
+ await p.locator('#invConfigCard .ic-tile',{hasText:'Ruta'}).first().click();await p.click('#organizerSaveAction');await p.waitForTimeout(700);
+ ok(await p.locator('#icGuardar').isDisabled(),'JUN-QA-103 «Guardar cambios» también guarda la invitación');await ctx.close()}
 await br.close();console.log(fails?('FALLARON '+fails):'TODO OK');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});
