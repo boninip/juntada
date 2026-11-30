@@ -311,4 +311,32 @@ for(const pantalla of ['ready','share']){
  ok(!(await p.locator('#icGuardar').isVisible())&&await p.locator('#organizerSaveAction').isVisible(),'JUN-QA-102 hay un único botón de guardar');
  await p.locator('#invConfigCard .ic-tile',{hasText:'Ruta'}).first().click();await p.click('#organizerSaveAction');await p.waitForTimeout(700);
  ok(await p.locator('#icGuardar').isDisabled(),'JUN-QA-103 «Guardar cambios» también guarda la invitación');await ctx.close()}
+
+// ===== Q) Orden según el momento y campanita (V1.19.36) =====
+const idxDe=async(p,sel)=>p.evaluate(s=>{const a=document.getElementById('antes');const el=a.querySelector(s);if(!el)return -1;let n=el;while(n&&n.parentElement!==a)n=n.parentElement;return n?[...a.children].indexOf(n):-1},sel);
+{let R=[];const {ctx,p}=await mk({juntada_ver:VER({tema:null,nombre:'Cumple de Ana'}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:()=>R,juntada_votos_organizador:[],juntada_solicitudes:[]},{init:ORG});
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(2600);
+ const d=await idxDe(p,'.event-details-card'),f=await idxDe(p,'#organizerDates'),l=await idxDe(p,'#placesCard'),iv=await idxDe(p,'#invConfigCard'),pa=await idxDe(p,'details[data-fold="guests"]');
+ ok(d<f&&f<l&&l<iv,'JUN-QA-104 sin respuestas: primero nombre y horario, fecha, lugar y la invitación');
+ ok(pa>iv,'JUN-QA-105 sin respuestas: Participantes y Actividad quedan después de armar la juntada');
+ R=[{id:'r1',nombre:'Beto',asistencia:'voy',created_at:'2026-11-29T10:00:00Z'}];
+ await p.evaluate(()=>{loadResponses()});await p.waitForTimeout(900);
+ const pa2=await idxDe(p,'details[data-fold="guests"]'),d2=await idxDe(p,'.event-details-card');
+ ok(pa2<d2,'JUN-QA-106 con respuestas: Participantes y Actividad suben arriba');
+ ok(await idxDe(p,'.event-share-btn')>await idxDe(p,'#invConfigCard'),'JUN-QA-107 Compartir queda al final en ambos casos');await ctx.close()}
+{let R=[{id:'r1',nombre:'Beto',asistencia:'voy',created_at:'2026-11-29T10:00:00Z'}],V=[];
+ const {ctx,p}=await mk({juntada_ver:VER({tema:null,nombre:'Cumple de Ana'}),juntada_ver_organizador:{id:ID},juntada_respuestas_organizador:()=>R,juntada_votos_organizador:()=>V,juntada_solicitudes:[]},{init:ORG});
+ await p.waitForTimeout(1500);
+ ok(await p.locator('.j-bell i').first().isHidden(),'JUN-QA-108 la primera vez no avisa lo que ya estaba (solo toma la foto inicial)');
+ R=R.concat([{id:'r2',nombre:'Cami',asistencia:'no_puedo',created_at:'2026-11-29T11:00:00Z'}]);
+ await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.waitForTimeout(900);
+ ok(await p.locator('.j-bell i').first().isVisible()&&(await p.locator('.j-bell i').first().innerText())==='1','JUN-QA-109 una respuesta nueva mueve la campanita');
+ V=[{nombre:'Dani',tipo:'fecha',elecciones:['2026-12-24'],updated_at:'2026-11-29T12:00:00Z'}];
+ await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.waitForTimeout(900);
+ ok((await p.locator('.j-bell i').first().innerText())==='2','JUN-QA-110 un voto nuevo también suma');
+ await p.locator('.j-bell').first().click();await p.waitForTimeout(400);
+ ok(/respuesta nueva/.test(await p.locator('#jActOverlay').innerText())&&/voto nuevo/.test(await p.locator('#jActOverlay').innerText()),'JUN-QA-111 el aviso dice qué pasó y en qué juntada');
+ await p.keyboard.press('Escape');
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(3200);await p.evaluate(()=>go('home'));await p.waitForTimeout(1200);
+ ok(await p.locator('.j-bell i').first().isHidden(),'JUN-QA-112 al abrir la juntada, las novedades se dan por vistas');await ctx.close()}
 await br.close();console.log(fails?('FALLARON '+fails):'TODO OK');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});
