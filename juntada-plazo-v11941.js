@@ -34,7 +34,7 @@ async function cargarInvitado(){
 }
 /* ---------- Organizador ---------- */
 let orgDatos=null;
-const link=()=>location.origin+location.pathname+'?invite='+encodeURIComponent(remoteEvent.codigo||'');
+const link=()=>window.juntadaLinkInvitacion(remoteEvent.codigo||'');
 function textoRecordar(){
  const nom=(typeof saved!=='undefined'&&saved.name)||'la juntada';
  const h=orgDatos&&orgDatos.votacion_hasta&&!orgDatos.votacion_cerrada?' Se puede votar hasta el '+fmt(orgDatos.votacion_hasta)+'.':'';
@@ -67,7 +67,7 @@ function pintarOrg(){
  const e=estado(orgDatos);
  const votando=typeof saved!=='undefined'&&saved.dateMode==='vote';
  const abierta=window.__plazoAbierto===true;
- c.innerHTML='<details class="ic-sec plz" data-k="Plazo"'+(abierta?' open':'')+'><summary><span class="t">Plazo de votación</span><span class="r">'+esc(e?(e.abierta?'Con plazo':'Cerrado'):'Sin plazo')+'</span></summary><div class="ic-sec-b">'
+ c.innerHTML='<details class="ic-sec plz" data-k="Plazo"'+(abierta?' open':'')+'><summary><span class="fold-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v3a5 5 0 0 0 2 4l3 2-3 2a5 5 0 0 0-2 4v3M17 3v3a5 5 0 0 1-2 4l-3 2 3 2a5 5 0 0 1 2 4v3"/></svg></span><span class="t">Plazo de votación</span><span class="r">'+esc(e?(e.abierta?'Con plazo':'Cerrado'):'Sin plazo')+'</span></summary><div class="ic-sec-b">'
   +'<p id="plazoEstado" class="sub" role="status">'+esc(e?e.texto:'Sin plazo: se puede votar hasta que decidas.')+'</p>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:140px"><label for="plazoDia">Día</label><input id="plazoDia" type="date"></div><div style="flex:1;min-width:110px"><label for="plazoHora">Hora</label><input id="plazoHora" type="time" value="23:59"></div></div>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn secondary" id="plazoFijar">'+(e?'Cambiar plazo':'Fijar plazo')+'</button>'+(e?'<button type="button" class="btn outline" id="plazoQuitar">Quitar plazo</button>':'')+'</div>'
