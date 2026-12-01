@@ -258,7 +258,7 @@ const MSG_CFG={JUN_MENSAJE_LARGO:'El mensaje puede tener hasta 120 caracteres.',
 let cfg=null,snap='',fotoLocal=null;window.__juntadaTemaFn=()=>cfg&&cfg.tema&&window.PintoTemas&&window.PintoTemas.TEMAS[cfg.tema]?cfg.tema:null;
 function cardCfg(){
  let c=$('invConfigCard');
- if(!c){const a=document.querySelector('#event .organizer-actions');if(!a)return null;c=document.createElement('div');c.id='invConfigCard';c.className='card';a.before(c)}
+ if(!c){const a=document.querySelector('#event .organizer-actions');if(!a)return null;c=document.createElement('div');c.id='invConfigCard';c.className='card organizer-collapsible';a.before(c)}
  return c;
 }
 const valTema=()=>{const r=document.querySelector('#invConfigCard input[name="icTema"]:checked');return r?r.value:''};
