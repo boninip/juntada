@@ -1851,7 +1851,7 @@ try{var r0=rpc;rpc=function(){inflight++;var p=r0.apply(this,arguments);var d=fu
 function hold(el,need,boot){if(!el)return;if(cur)cur.fin();var t=null,mx=null,done=false;el.classList.add('fl-hold');
  var fin=function(){if(done)return;done=true;try{mo.disconnect()}catch(e){}clearTimeout(t);clearTimeout(mx);if(cur&&cur.fin===fin)cur=null;el.classList.remove('fl-hold');if(boot)document.documentElement.classList.remove('fl-boot')};
  var arm=function(){clearTimeout(t);t=setTimeout(function(){if(need&&inflight>0){arm();return}fin()},need?200:120)};
- var mo=new MutationObserver(arm);mo.observe(el,{childList:true,subtree:true});mx=setTimeout(fin,2500);cur={fin:fin,arm:arm};arm()}
+ var mo=new MutationObserver(arm);mo.observe(el,{childList:true,subtree:true});mx=setTimeout(fin,window.JUNTADA_HOLD_MAX||700);cur={fin:fin,arm:arm};arm()}
 try{var g1=go;go=function(id){var was=document.getElementById('event')&&document.getElementById('event').classList.contains('active');if(id==='event'&&!was)last='';
  g1.apply(this,arguments);
  if(id==='event'&&!was&&!isGuestLink)hold(document.getElementById('antes'),true);
