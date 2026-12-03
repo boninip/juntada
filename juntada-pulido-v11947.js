@@ -1,0 +1,126 @@
+/* V1.19.47 · Pulido de UX (propuesta del 2026-12-03 aprobada por Pau). Solo interfaz: no toca datos ni el servidor. */
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* B1 aviso arriba (no tapa botones) · B3 Compartir primero · B4 contraste de textos secundarios */
+const st=document.createElement('style');st.id='pulido-v11947';
+st.textContent=
+'.toast{top:76px!important;bottom:auto!important}'+
+'#share .pad{display:flex;flex-direction:column}#share .pad>*{order:3}#share .pad>h1,#share .pad>.sub:first-of-type{order:0}'+
+'#share .pad>.btn{order:1;margin:0 0 10px}#share .pad>.btn:nth-of-type(1){margin-top:6px}'+
+'#event .sub,#event .field-hint,#invite .field-hint,#invite .sub{color:#4a666e!important}#event .sub{font-size:13px!important}'+
+'html[data-eff="dark"] #event .sub,html[data-eff="dark"] #event .field-hint,html[data-eff="dark"] #invite .field-hint,html[data-eff="dark"] #invite .sub{color:#a9c4ca!important}'+
+'#event .hdr-share{border:0;background:transparent;color:#1f5f6b;padding:8px;display:inline-flex;align-items:center;min-width:44px;min-height:44px;justify-content:center;margin-left:auto}'+
+'html[data-eff="dark"] #event .hdr-share{color:#6fb8c4}'+
+'#pulidoSig{margin:14px 0 0;display:grid;gap:8px}#pulidoSig .btn{margin:0}#pulidoSig h3{margin:0;font-size:14px}';
+document.head.appendChild(st);
+const t=$('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
+
+/* Botón de compartir en el encabezado del plan (antes solo estaba al final de la pantalla) */
+function headerShare(){
+ const h=document.querySelector('#event > header');if(!h||h.querySelector('.hdr-share'))return;
+ const b=document.createElement('button');b.type='button';b.className='hdr-share';b.setAttribute('aria-label','Compartir invitación');b.title='Compartir invitación';
+ b.innerHTML='<span data-icon="share-2"></span>';
+ b.onclick=()=>{if(typeof go==='function')go('share')};
+ h.appendChild(b);if(typeof renderIcons==='function')renderIcons();
+}
+
+/* B2 siguiente paso del invitado */
+const pad=n=>String(n).padStart(2,'0');
+function fechaEvento(){
+ try{
+  const s=window.saved||(typeof saved!=='undefined'?saved:null);if(!s)return null;
+  let d=s.dateMode==='vote'?(typeof confirmedDate!=='undefined'?confirmedDate:''):s.date;
+  d=String(d||'').slice(0,10);if(!/^\d{4}-\d\d-\d\d$/.test(d))return null;
+  return {d,h:/^\d\d:\d\d/.test(s.time||'')?String(s.time).slice(0,5):'',name:s.name||'Juntada',place:s.place||''};
+ }catch(_){return null}
+}
+function ics(ev){
+ const ymd=ev.d.replace(/-/g,'');const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Juntada//ES','BEGIN:VEVENT','UID:'+ymd+(ev.h||'')+'-'+Math.random().toString(36).slice(2,8)+'@juntada'];
+ const now=new Date();L.push('DTSTAMP:'+now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+'00Z');
+ if(ev.h){const [H,M]=ev.h.split(':').map(Number);const f=new Date(ev.d+'T'+ev.h+':00');const e=new Date(f.getTime()+2*3600e3);
+  L.push('DTSTART:'+ymd+'T'+pad(H)+pad(M)+'00','DTEND:'+e.getFullYear()+pad(e.getMonth()+1)+pad(e.getDate())+'T'+pad(e.getHours())+pad(e.getMinutes())+'00')}
+ else{const e=new Date(ev.d+'T12:00:00');e.setDate(e.getDate()+1);L.push('DTSTART;VALUE=DATE:'+ymd,'DTEND;VALUE=DATE:'+e.getFullYear()+pad(e.getMonth()+1)+pad(e.getDate()))}
+ const x=s=>String(s).replace(/[\;,]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');
+ L.push('SUMMARY:'+x(ev.name));if(ev.place)L.push('LOCATION:'+x(ev.place));L.push('END:VEVENT','END:VCALENDAR');
+ return L.join('\r\n');
+}
+function bajarIcs(){
+ const ev=fechaEvento();if(!ev){if(typeof toast==='function')toast('Todavía no hay fecha confirmada');return}
+ const blob=new Blob([ics(ev)],{type:'text/calendar;charset=utf-8'});const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='juntada.ics';document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+function siguiente(att){
+ const inv=$('invite');if(!inv)return;
+ let b=$('pulidoSig');
+ if(!b){b=document.createElement('div');b.id='pulidoSig';
+  const ancla=$('temaInv')||document.querySelector('#invite .guest-identity');
+  if(!ancla||!ancla.parentNode)return;ancla.parentNode.insertBefore(b,ancla.nextSibling)}
+ const cal=(att!=='No voy')&&fechaEvento();
+ b.innerHTML='<h3>¿Y ahora?</h3>'+
+  (cal?'<button type="button" class="btn secondary" id="pulidoCal">Agregar al calendario</button>':'')+
+  '<button type="button" class="btn secondary" id="pulidoComp">Compartir con otros</button>'+
+  '<a class="btn outline" id="pulidoProp" href="'+esc(location.pathname)+'" style="text-align:center;text-decoration:none">Organizá tu propia juntada</a>';
+ const c=$('pulidoCal');if(c)c.onclick=bajarIcs;
+ $('pulidoComp').onclick=()=>{if(typeof shareCurrentInvitation==='function')shareCurrentInvitation()};
+}
+const NORM={'Tal vez':'Aún no sé','No puedo':'No voy'};
+function hook(){
+ const prev=window.saveGuestProgress;
+ if(typeof prev==='function'&&!prev.__p47){
+  const w=function(u){const r=prev.apply(this,arguments);try{if(u&&u.attendance)siguiente(NORM[u.attendance]||u.attendance)}catch(_){}return r};
+  w.__p47=true;window.saveGuestProgress=w;
+ }
+}
+function previo(){
+ try{const c=new URLSearchParams(location.search).get('invite');if(!c)return;
+  const s=JSON.parse(localStorage.getItem('juntada_guest_progress_'+c)||'null');
+  if(s&&s.attendance&&s.name)siguiente(NORM[s.attendance]||s.attendance)}catch(_){}
+}
+
+/* P1 una sola consulta por lectura repetida · P2 mostrar lo último conocido al instante y revalidar atrás.
+   Seguridad: cualquier escritura vacía todo; el servidor sigue siendo la fuente (la caché es solo de memoria, 5 min). */
+const LEE=new Set(['juntada_ver','juntada_ver_organizador','juntada_respuestas_organizador','juntada_votos_organizador','juntada_asistentes','juntada_solicitudes','juntada_mis_eventos','juntada_mis_invitaciones','juntada_coorganizadores']);
+const SWR=new Set(['juntada_respuestas_organizador','juntada_votos_organizador','juntada_ver_organizador','juntada_asistentes','juntada_solicitudes','juntada_coorganizadores']);
+const CORTA=window.JUNTADA_READ_REUSE||2000;
+const TTL=window.JUNTADA_SWR_TTL||300000;
+const vuelo=new Map(),cache=new Map();
+let refrescar=null;
+const quien=()=>{try{return typeof pintoBearer==='function'&&pintoBearer()?'u':'a'}catch(_){return 'a'}};
+function refresco(){
+ clearTimeout(refrescar);
+ refrescar=setTimeout(()=>{const e=$('event');if(e&&e.classList.contains('active')&&typeof loadResponses==='function')loadResponses()},120);
+}
+const limpiar=()=>{cache.clear();vuelo.clear()};
+['visibilitychange','focus','online','pageshow'].forEach(e=>{(e==='visibilitychange'?document:window).addEventListener(e,limpiar,true)});
+function instalar(){
+ const r0=window.rpc;if(typeof r0!=='function'||r0.__p47)return;
+ const w=function(fn,args){
+  if(!LEE.has(fn)){vuelo.clear();cache.clear();return r0.apply(this,arguments)}
+  const k=fn+'|'+quien()+'|'+JSON.stringify(args||{});
+  const hit=cache.get(k);
+  const pedir=()=>{
+   let p=vuelo.get(k);
+   if(!p){p=r0.call(this,fn,args);vuelo.set(k,p);
+    const lim=()=>{if(vuelo.get(k)===p)vuelo.delete(k)};p.then(lim,lim)}
+   return p;
+  };
+  if(hit&&Date.now()-hit.t<CORTA)return Promise.resolve(JSON.parse(hit.j));
+  if(hit&&SWR.has(fn)&&Date.now()-hit.t<TTL){
+   pedir().then(d=>{const j=JSON.stringify(d);const cur=cache.get(k);cache.set(k,{t:Date.now(),j,d});if(cur&&cur.j!==j)refresco()},()=>{});
+   return Promise.resolve(JSON.parse(hit.j));
+  }
+  return pedir().then(d=>{cache.set(k,{t:Date.now(),j:JSON.stringify(d),d});return d});
+ };
+ w.__p47=true;window.rpc=w;
+ /* actualizar a mano siempre pide datos frescos */
+ const ra=window.refreshOrganizer;if(typeof ra==='function'&&!ra.__p47){const q=function(){cache.clear();vuelo.clear();return ra.apply(this,arguments)};q.__p47=true;window.refreshOrganizer=q}
+}
+
+const ini=()=>{instalar();headerShare();hook();setTimeout(previo,900)};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ini);else ini();
+window.__juntadaPulido47={siguiente,ics,fechaEvento};
+})();
