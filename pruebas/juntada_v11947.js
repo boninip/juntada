@@ -572,4 +572,14 @@ const ORDSAMP=`(()=>{window.__o={s:[],hid:0};const f=()=>{const a=document.getEl
  await p.waitForTimeout(2500);const sk=await p.evaluate(()=>window.__sk);
  ok(sk.includes('block'),'JUN-QA-178 mientras carga la invitación se ve un esqueleto en vez de pantalla en blanco');
  ok(await p.evaluate(()=>getComputedStyle(document.getElementById('bootSk')).display==='none'),'JUN-QA-179 el esqueleto desaparece cuando la invitación está lista');await ctx.close()}
+{const R=[{nombre:'Beto',asistencia:'voy',created_at:new Date().toISOString()}];
+ const {ctx,p}=await mkOrg2({juntada_respuestas_organizador:()=>R,juntada_asistentes:ASIS(),juntada_votos_organizador:[]});await p.setViewportSize(VP);
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(2200);
+ const t=await p.evaluate(()=>document.body.innerText);
+ ok(/1 confirmación y 0 votos/.test(t)||/1 confirmaci[oó]n/.test(t)&&!/1 confirmaciones/.test(t),'JUN-QA-190 el plan usa singular/plural correcto y un texto de estado amable ("Actualizado…", sin "Consulta completada")');
+ ok(!/confirmación\(es\)|Consulta completada/.test(t),'JUN-QA-191 no quedan textos técnicos como "confirmación(es)" a la vista');await ctx.close()}
+{const {ctx,p}=await mk(GU({tema:null}),{url:INV,viewport:VP});await p.waitForTimeout(1500);
+ const r=await p.evaluate(()=>{const b=document.querySelector('#invite .rsvp button');if(!b)return null;const c=getComputedStyle(b);return {h:b.getBoundingClientRect().height,bd:c.borderTopWidth}});
+ ok(r&&r.h>=48,'JUN-QA-192 los botones Voy / Aún no sé / No voy son cómodos de tocar (alto >=48px) ('+(r&&r.h)+')');
+ ok(await p.evaluate(()=>{const b=document.querySelector('#invite .rsvp button');return !!b&&parseFloat(getComputedStyle(b).borderTopWidth)>=1}),'JUN-QA-193 los botones de respuesta tienen borde visible (se reconocen como botones)');await ctx.close()}
 await br.close();console.log(fails?('FALLARON '+fails):'TODO OK');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

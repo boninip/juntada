@@ -14,6 +14,11 @@ st.textContent=
 'html[data-eff="dark"] #event .sub,html[data-eff="dark"] #event .field-hint,html[data-eff="dark"] #invite .field-hint,html[data-eff="dark"] #invite .sub{color:#a9c4ca!important}'+
 '#event .hdr-share{border:0;background:transparent;color:#1f5f6b;padding:8px;display:inline-flex;align-items:center;min-width:44px;min-height:44px;justify-content:center;margin-left:auto}'+
 'html[data-eff="dark"] #event .hdr-share{color:#6fb8c4}'+
+'#invite .rsvp button{min-height:52px;font-size:14px;background:#fff!important;border:1.5px solid #8db5bd!important;color:#1f5f6b!important;transition:background .15s,color .15s}'+
+'#invite .rsvp button.on{background:#1f5f6b!important;border-color:#1f5f6b!important;color:#fff!important}'+
+'#invite > .pad > h1,#invite .guest-title{font-size:30px!important;font-weight:800!important;line-height:1.1!important;letter-spacing:-.01em}'+
+'.v1178-add-row button{width:auto!important}'+
+'button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}'+
 '#pulidoSig{margin:14px 0 0;display:grid;gap:8px}#pulidoSig .btn{margin:0}#pulidoSig h3{margin:0;font-size:14px}';
 document.head.appendChild(st);
 const t=$('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
