@@ -551,6 +551,11 @@ const ORDSAMP=`(()=>{window.__o={s:[],hid:0};const f=()=>{const a=document.getEl
  await p.waitForTimeout(3000);const cam=await p.evaluate(()=>window.__o.s.length);const fuera=await p.evaluate(()=>getComputedStyle(document.getElementById('evSk')).display==='none');
  ok(sk,'JUN-QA-182 con red lenta, mientras el plan carga se ve un esqueleto (no pantalla en blanco)');
  ok(cam<=1&&fuera,'JUN-QA-183 con red lenta, el plan aparece una sola vez, ordenado, sin saltos de secciones ('+cam+' formas distintas) y el esqueleto desaparece');await ctx.close()}
+{const {ctx,p}=await mk(GU(),{init:ORG,viewport:VP});await p.waitForTimeout(400);
+ const r=await p.evaluate(()=>{const pl=[...document.querySelectorAll('head link[rel=preload][as=image]')].map(l=>l.href);const pc=!!document.querySelector('head link[rel=preconnect][href*="unsplash"]');const h=document.querySelector('#home .hero.mate');return {pl:pl.length,pc,col:h?getComputedStyle(h).backgroundColor:''}});
+ ok(r.pl>=2&&r.pc,'JUN-QA-184 las fotos principales se precargan y se abre la conexión con su servidor antes de que hagan falta');
+ ok(r.col&&r.col!=='rgba(0, 0, 0, 0)','JUN-QA-185 la home tiene un fondo de color hasta que llega la foto (no queda un bloque gris/oscuro raro) ('+r.col+')');
+ ok(await p.evaluate(()=>{const b=document.querySelector('.j-bell');return !b||getComputedStyle(b).animationName==='jbIn'}),'JUN-QA-186 la campanita aparece con un fundido suave, no de golpe');await ctx.close()}
 {const {ctx,p}=await mk(GU(),{url:INV,viewport:VP,init:new Function(`window.__sk=[];const f=()=>{const e=document.getElementById('bootSk');window.__sk.push(e?getComputedStyle(e).display:'none');requestAnimationFrame(f)};document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(f))`)});
  await p.waitForTimeout(2500);const sk=await p.evaluate(()=>window.__sk);
  ok(sk.includes('block'),'JUN-QA-178 mientras carga la invitación se ve un esqueleto en vez de pantalla en blanco');
