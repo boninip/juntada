@@ -513,6 +513,9 @@ const GU=(o={})=>({juntada_ver:VER({tema:'playa',nombre:'Pileta',mensaje_tarjeta
  ok(await p.evaluate(()=>document.getElementById('toast').getAttribute('role')==='status'),'JUN-QA-169 el aviso se anuncia a lectores de pantalla (role=status)');await ctx.close()}
 {const {ctx,p}=await mk(GU({fecha:null,hora:null,modalidad_fecha:'vote',opciones_fecha:['2026-12-24','2026-12-26']}),{url:INV,viewport:VP});await p.fill('#guestName','Sofi');await p.locator('#temaInv .pt-btn[data-r="voy"]').click();await p.waitForTimeout(500);
  ok(await p.evaluate(()=>!document.getElementById('pulidoCal')&&!!document.getElementById('pulidoComp')),'JUN-QA-170 si la fecha no está definida no se ofrece calendario (no se inventa una fecha)');await ctx.close()}
+{const {ctx,p}=await mk(GU({tema:null}),{url:INV,viewport:VP});await p.fill('#guestName','Sofi');await p.click('#invite .rsvp button:first-child');await p.waitForTimeout(600);
+ const o=await p.evaluate(()=>{const s=document.getElementById('pulidoSig'),r=document.querySelector('#invite .rsvp');if(!s||!r)return null;return {debajo:s.getBoundingClientRect().top>=r.getBoundingClientRect().bottom-1}});
+ ok(o&&o.debajo,'JUN-QA-180 sin tema, el siguiente paso aparece debajo de los botones de respuesta, no arriba');await ctx.close()}
 {const {ctx,p}=await mkOrg2();await p.setViewportSize(VP);await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(1500);
  const h=await p.evaluate(()=>{const b=document.querySelector('#event > header .hdr-share');if(!b)return null;const r=b.getBoundingClientRect();return {w:r.width,h:r.height,top:r.top,svg:!!b.querySelector('svg')}});
  ok(h&&h.w>=44&&h.h>=44&&h.top<80&&h.svg,'JUN-QA-171 el plan tiene el botón compartir arriba, visible y de al menos 44 px');
