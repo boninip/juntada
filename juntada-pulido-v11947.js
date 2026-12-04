@@ -27,6 +27,14 @@ function headerShare(){
  h.appendChild(b);if(typeof renderIcons==='function')renderIcons();
 }
 
+
+/* Esqueleto del plan mientras se arma + tope de espera de 2,5 s (el plan sale cuando termina de cargar, no antes: sin saltos de secciones) */
+if(window.JUNTADA_HOLD_MAX==null)window.JUNTADA_HOLD_MAX=2500;
+const sk=document.createElement('style');sk.id='pulido-sk';
+sk.textContent='#evSk{height:0;position:relative;display:none}#evSk div{position:absolute;top:0;left:0;right:0}#evSk i{display:block;height:66px;border-radius:16px;margin:0 0 12px;background:linear-gradient(90deg,#e6eeee,#f3f7f7,#e6eeee);background-size:200% 100%;animation:evSk 1.1s linear infinite}#evSk i:nth-child(2){opacity:.8}#evSk i:nth-child(3){opacity:.6}#evSk i:nth-child(4){opacity:.4}@keyframes evSk{to{background-position:-200% 0}}#event .pad:has(#antes.fl-hold) #evSk{display:block}@media(prefers-reduced-motion:reduce){#evSk i{animation:none}}';
+document.head.appendChild(sk);
+function esqueleto(){const a=$('antes');if(!a||$('evSk'))return;const d=document.createElement('div');d.id='evSk';d.setAttribute('aria-hidden','true');d.innerHTML='<div><i></i><i></i><i></i><i></i></div>';a.parentNode.insertBefore(d,a)}
+
 /* B2 siguiente paso del invitado */
 const pad=n=>String(n).padStart(2,'0');
 function fechaEvento(){
@@ -109,7 +117,7 @@ function instalar(){
    return p;
   };
   if(hit&&Date.now()-hit.t<CORTA)return Promise.resolve(JSON.parse(hit.j));
-  if(hit&&SWR.has(fn)&&Date.now()-hit.t<TTL){
+  if(window.JUNTADA_SWR===true&&hit&&SWR.has(fn)&&Date.now()-hit.t<TTL){
    pedir().then(d=>{const j=JSON.stringify(d);const cur=cache.get(k);cache.set(k,{t:Date.now(),j,d});if(cur&&cur.j!==j)refresco()},()=>{});
    return Promise.resolve(JSON.parse(hit.j));
   }
@@ -120,7 +128,7 @@ function instalar(){
  const ra=window.refreshOrganizer;if(typeof ra==='function'&&!ra.__p47){const q=function(){cache.clear();vuelo.clear();return ra.apply(this,arguments)};q.__p47=true;window.refreshOrganizer=q}
 }
 
-const ini=()=>{instalar();headerShare();hook();setTimeout(previo,900)};
+const ini=()=>{instalar();headerShare();esqueleto();hook();setTimeout(previo,900)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ini);else ini();
 window.__juntadaPulido47={siguiente,ics,fechaEvento};
 })();
