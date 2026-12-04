@@ -948,7 +948,7 @@ loadResponses=async function(expectedGeneration=organizerRefreshGeneration){
    if(v.tipo==='lugar')placeVotes[v.nombre]=v.elecciones;
   }
   renderOrganizer();
-  setStatus('Consulta completada a las '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+': '+Object.keys(guestResponses).length+' confirmación(es) y '+votes.length+' votación(es).');
+  (function(c,v){setStatus('Actualizado '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})+' · '+c+(c===1?' confirmación':' confirmaciones')+' y '+v+(v===1?' voto':' votos')+'.')})(Object.keys(guestResponses).length,votes.length);
  }catch(e){if(stillCurrent())setStatus('Confirmaciones actualizadas. No se pudieron cargar votos: '+e.message)}
 };
 saveVote=async function(){
@@ -1121,7 +1121,7 @@ renderOrganizer=function(){
  const total=Object.keys(guestVotes).length;
  const reviewed=Object.values(roundReviews).filter(v=>Number(v)>=round).length;
  const ranked=active.map(d=>{let yes=0,maybe=0,no=0;Object.values(guestVotes).forEach(v=>{if(v[d]==='yes')yes++;else if(v[d]==='maybe')maybe++;else if(v[d]==='no')no++});return {d,yes,maybe,no,score:yes*2+maybe}}).sort((a,b)=>b.score-a.score||b.yes-a.yes);
- panel.innerHTML='<div class="round-title"><span>Ronda '+round+'</span><small>'+total+' votaron · '+reviewed+' revisaron esta ronda</small></div>'+
+ panel.innerHTML='<div class="round-title"><span>Ronda '+round+'</span><small>'+total+(total===1?' votó':' votaron')+' · '+reviewed+(reviewed===1?' revisó':' revisaron')+' esta ronda</small></div>'+
  (confirmedDate?'<p class="field-hint">La fecha está confirmada; ya no se pueden abrir nuevas rondas.</p>':
  '<div class="round-tip"><b>✦ Sugerencia de Juntada</b><p>'+(total?('Las fechas con mejor disponibilidad son '+ranked.slice(0,2).map(x=>formatDate(x.d,'')).join(' y ')+'.'):'Esperá algunos votos para recibir recomendaciones.')+'</p></div>'+
  (active.length>2?'<p class="field-hint">Seleccioná al menos dos finalistas. Podés modificar la sugerencia.</p><div class="round-finalists">'+ranked.map((x,i)=>'<label><input type="checkbox" class="round-finalist" value="'+x.d+'" '+(i<2?'checked':'')+'> '+formatDate(x.d,'')+' <small>'+x.yes+' pueden · '+x.maybe+' se acomodan</small></label>').join('')+'</div><button class="btn secondary" type="button" onclick="openNextRound()">Abrir ronda '+(round+1)+'</button>':'<p class="field-hint">Ya hay '+active.length+' fechas finalistas. Podés confirmar una directamente.</p>'));
@@ -1212,7 +1212,7 @@ renderOrganizer=function(){
  const set=(key,value)=>{const el=document.querySelector('[data-fold-summary="'+key+'"]');if(el)el.textContent=value};
  const count=Object.keys(guestResponses).length;
  const votesCount=Object.keys(guestVotes).length;
- set('guests',count+' confirmaciones · '+votesCount+' votaron');
+ set('guests',count+(count===1?' confirmación':' confirmaciones')+' · '+votesCount+(votesCount===1?' votó':' votaron'));
  const round=Number(saved.roundNumber)||1;
  const dates=Array.isArray(saved.finalists)&&saved.finalists.length?saved.finalists:saved.candidates||[];
  set('dates',confirmedDate?'Fecha confirmada: '+formatDate(confirmedDate,''):saved.dateMode==='vote'?'Ronda '+round+' · '+dates.length+' fechas '+(round>1?'finalistas':'propuestas'):'Fecha pendiente');
