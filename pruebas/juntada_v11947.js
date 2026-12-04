@@ -491,7 +491,7 @@ const mkOrg2=async(o={})=>mk(Object.assign({juntada_ver:VER({tema:'playa',nombre
  await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(2300);n=1;await p.evaluate(()=>window.refreshOrganizer());await p.waitForTimeout(1200);
  ok(((await p.evaluate(()=>document.getElementById('antes').textContent))||'').includes('Beto'),'JUN-QA-161 un refresco con una respuesta nueva sí actualiza la pantalla');await ctx.close()}
 {const {ctx,p}=await mkOrg2();await p.route('**/rpc/juntada_ver?*',()=>{});await p.route('**/rpc/juntada_ver',()=>{});
- const t0=Date.now();await p.evaluate(()=>openJuntada('j1'));await p.waitForFunction(()=>!document.getElementById('antes').classList.contains('fl-hold'),null,{timeout:4000}).catch(()=>{});
+ await p.evaluate(()=>rpc('juntada_actualizar',{x:1}).catch(()=>{}));const t0=Date.now();await p.evaluate(()=>openJuntada('j1'));await p.waitForFunction(()=>!document.getElementById('antes').classList.contains('fl-hold'),null,{timeout:4000}).catch(()=>{});
  const dt=Date.now()-t0;ok(dt>=2200&&dt<=3400,'JUN-QA-162 si una consulta se cuelga, la pantalla aparece igual al llegar al tope de 2,5 s (tardó '+dt+' ms)');await ctx.close()}
 {const {ctx,p}=await mk({juntada_ver:VER({tema:'playa',nombre:'Pileta',mensaje_tarjeta:'Traé malla'}),juntada_asistencia:ASIS()},{url:INV,init:new Function(`window.__sel='#invite .pad';`+SAMPLER.slice(0))});
  await p.waitForTimeout(2800);const v=visibles(await p.evaluate(()=>window.__s?window.__s.f:[]));
@@ -546,11 +546,28 @@ const ORDSAMP=`(()=>{window.__o={s:[],hid:0};const f=()=>{const a=document.getEl
  ok(Array.isArray(d)&&d.length===1,'JUN-QA-177 después de guardar algo, la lectura siguiente trae datos frescos (no la caché)');await ctx.close()}
 {const {ctx,p}=await mkOrg2({juntada_respuestas_organizador:[{nombre:'Beto',asistencia:'voy',created_at:new Date().toISOString()}],juntada_asistentes:ASIS()});
  await p.setViewportSize(VP);await p.route('**/rpc/juntada_respuestas_organizador',async r=>{await new Promise(x=>setTimeout(x,1100));r.continue()});
- await p.evaluate(ORDSAMP);await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(500);
+ await p.evaluate(()=>rpc('juntada_actualizar',{x:1}).catch(()=>{}));await p.evaluate(ORDSAMP);await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(500);
  const sk=await p.evaluate(()=>{const e=document.getElementById('evSk');return !!e&&getComputedStyle(e).display==='block'&&e.firstElementChild.getBoundingClientRect().height>100});
  await p.waitForTimeout(3000);const cam=await p.evaluate(()=>window.__o.s.length);const fuera=await p.evaluate(()=>getComputedStyle(document.getElementById('evSk')).display==='none');
  ok(sk,'JUN-QA-182 con red lenta, mientras el plan carga se ve un esqueleto (no pantalla en blanco)');
  ok(cam<=1&&fuera,'JUN-QA-183 con red lenta, el plan aparece una sola vez, ordenado, sin saltos de secciones ('+cam+' formas distintas) y el esqueleto desaparece');await ctx.close()}
+{const {ctx,p}=await mk(GU(),{init:ORG,viewport:VP});await p.waitForTimeout(400);
+ const r=await p.evaluate(()=>{const pl=[...document.querySelectorAll('head link[rel=preload][as=image]')].map(l=>l.href);const pc=!!document.querySelector('head link[rel=preconnect][href*="unsplash"]');const h=document.querySelector('#home .hero.mate');return {pl:pl.length,pc,col:h?getComputedStyle(h).backgroundColor:''}});
+ ok(r.pl>=2&&r.pc,'JUN-QA-184 las fotos principales se precargan y se abre la conexión con su servidor antes de que hagan falta');
+ ok(r.col&&r.col!=='rgba(0, 0, 0, 0)','JUN-QA-185 la home tiene un fondo de color hasta que llega la foto (no queda un bloque gris/oscuro raro) ('+r.col+')');
+ ok(await p.evaluate(()=>{const b=document.querySelector('.j-bell');return !b||getComputedStyle(b).animationName==='jbIn'}),'JUN-QA-186 la campanita aparece con un fundido suave, no de golpe');await ctx.close()}
+{const R=[{nombre:'Beto',asistencia:'voy',created_at:new Date().toISOString()}];let lento=false;
+ const {ctx,p}=await mkOrg2({juntada_respuestas_organizador:()=>R,juntada_asistentes:ASIS(),juntada_votos_organizador:[]});await p.setViewportSize(VP);
+ await p.route('**/rpc/**',async r=>{if(lento)await new Promise(x=>setTimeout(x,1500));r.fallback()});
+ await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(2200);
+ const guardado=await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('juntada_swr_')).length);
+ const sinToken=await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('juntada_swr_')).every(k=>!localStorage.getItem(k).includes('ffffffff-ffff')));
+ lento=true;await p.reload();await p.waitForTimeout(300);await p.evaluate(()=>openJuntada('j1'));await p.waitForTimeout(500);
+ const ya=await p.evaluate(()=>{const a=document.getElementById('antes');return getComputedStyle(a).opacity!=='0'&&!a.classList.contains('fl-hold')&&a.textContent.includes('Beto')});
+ ok(guardado>0&&sinToken,'JUN-QA-187 lo último que se vio del plan se guarda en el dispositivo y no incluye el código secreto del organizador ('+guardado+' entradas)');
+ ok(ya,'JUN-QA-188 al abrir el plan de nuevo (incluso recargando la página) aparece enseguida con lo último conocido, sin esperar a la red');
+ await p.evaluate(()=>rpc('juntada_actualizar',{x:1}).catch(()=>{}));
+ ok(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('juntada_swr_')).length===0),'JUN-QA-189 al guardar un cambio se borra lo guardado (la próxima lectura es fresca)');await ctx.close()}
 {const {ctx,p}=await mk(GU(),{url:INV,viewport:VP,init:new Function(`window.__sk=[];const f=()=>{const e=document.getElementById('bootSk');window.__sk.push(e?getComputedStyle(e).display:'none');requestAnimationFrame(f)};document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(f))`)});
  await p.waitForTimeout(2500);const sk=await p.evaluate(()=>window.__sk);
  ok(sk.includes('block'),'JUN-QA-178 mientras carga la invitación se ve un esqueleto en vez de pantalla en blanco');

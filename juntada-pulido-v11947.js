@@ -96,6 +96,16 @@ const SWR=new Set(['juntada_respuestas_organizador','juntada_votos_organizador',
 const CORTA=window.JUNTADA_READ_REUSE||2000;
 const TTL=window.JUNTADA_SWR_TTL||300000;
 const vuelo=new Map(),cache=new Map();
+/* lo último conocido también se guarda en este dispositivo (6 h) para abrir el plan al instante; las claves van en hash (no llevan el código del organizador) */
+let ep=0,entrada=0;
+/* lo guardado solo se muestra primero al ENTRAR a un plan; los chequeos de novedades (campanita, actualizar) siempre piden datos frescos */
+const entrando=()=>Date.now()-entrada<1500;
+const esSWR=fn=>entrando()&&(SWR.has(fn)||(fn==='juntada_ver'&&typeof isGuestLink!=='undefined'&&!isGuestLink));
+const LSP='juntada_swr_',LSTTL=6*3600e3;
+const hash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)+t.length.toString(36)};
+const leerLS=(k,fn)=>{if(!esSWR(fn))return null;try{const r=JSON.parse(localStorage.getItem(LSP+hash(k))||'null');if(r&&r.k===hash(k)&&Date.now()-r.t<LSTTL)return {t:r.t,j:r.j}}catch(_){}return null};
+const guardarLS=(k,fn,j)=>{if(!esSWR(fn))return;try{localStorage.setItem(LSP+hash(k),JSON.stringify({k:hash(k),t:Date.now(),j}))}catch(_){}};
+const purgarLS=()=>{try{Object.keys(localStorage).filter(x=>x.startsWith(LSP)).forEach(x=>localStorage.removeItem(x))}catch(_){}};
 let refrescar=null;
 const quien=()=>{try{return typeof pintoBearer==='function'&&pintoBearer()?'u':'a'}catch(_){return 'a'}};
 function refresco(){
@@ -107,28 +117,29 @@ const limpiar=()=>{cache.clear();vuelo.clear()};
 function instalar(){
  const r0=window.rpc;if(typeof r0!=='function'||r0.__p47)return;
  const w=function(fn,args){
-  if(!LEE.has(fn)){vuelo.clear();cache.clear();return r0.apply(this,arguments)}
+  if(!LEE.has(fn)){if(/^juntada_/.test(String(fn))){ep++;vuelo.clear();cache.clear();purgarLS()}return r0.apply(this,arguments)}
   const k=fn+'|'+quien()+'|'+JSON.stringify(args||{});
-  const hit=cache.get(k);
-  const pedir=()=>{
+  let hit=cache.get(k);if(!hit){const l=leerLS(k,fn);if(l){hit=l;cache.set(k,{t:l.t,j:l.j})}}
+  const pedir=(bg)=>{
    let p=vuelo.get(k);
-   if(!p){p=r0.call(this,fn,args);vuelo.set(k,p);
+   if(!p){window.__juntadaBg=!!bg;try{p=r0.call(this,fn,args)}finally{window.__juntadaBg=false}vuelo.set(k,p);
     const lim=()=>{if(vuelo.get(k)===p)vuelo.delete(k)};p.then(lim,lim)}
    return p;
   };
   if(hit&&Date.now()-hit.t<CORTA)return Promise.resolve(JSON.parse(hit.j));
-  if(window.JUNTADA_SWR===true&&hit&&SWR.has(fn)&&Date.now()-hit.t<TTL){
-   pedir().then(d=>{const j=JSON.stringify(d);const cur=cache.get(k);cache.set(k,{t:Date.now(),j,d});if(cur&&cur.j!==j)refresco()},()=>{});
+  if(window.JUNTADA_SWR!==false&&hit&&esSWR(fn)&&Date.now()-hit.t<TTL){
+   const e0=ep;pedir(true).then(d=>{if(e0!==ep)return;const j=JSON.stringify(d);const cur=cache.get(k);cache.set(k,{t:Date.now(),j,d});guardarLS(k,fn,j);if(cur&&cur.j!==j)refresco()},()=>{});
    return Promise.resolve(JSON.parse(hit.j));
   }
-  return pedir().then(d=>{cache.set(k,{t:Date.now(),j:JSON.stringify(d),d});return d});
+  const e1=ep;return pedir(false).then(d=>{if(e1===ep){const j=JSON.stringify(d);cache.set(k,{t:Date.now(),j,d});guardarLS(k,fn,j)}return d});
  };
  w.__p47=true;window.rpc=w;
- /* actualizar a mano siempre pide datos frescos */
- const ra=window.refreshOrganizer;if(typeof ra==='function'&&!ra.__p47){const q=function(){cache.clear();vuelo.clear();return ra.apply(this,arguments)};q.__p47=true;window.refreshOrganizer=q}
+ /* actualizar a mano (fuera de la entrada al plan) siempre pide datos frescos */
+ const ra=window.refreshOrganizer;if(typeof ra==='function'&&!ra.__p47){const q=function(){if(!entrando()){cache.clear();vuelo.clear()}return ra.apply(this,arguments)};q.__p47=true;window.refreshOrganizer=q}
 }
 
-const ini=()=>{instalar();headerShare();esqueleto();hook();setTimeout(previo,900)};
+function envolverEntrada(){const o=window.openJuntada;if(typeof o!=='function'||o.__p47)return;const w=function(){entrada=Date.now();return o.apply(this,arguments)};w.__p47=true;window.openJuntada=w}
+const ini=()=>{envolverEntrada();instalar();headerShare();esqueleto();hook();setTimeout(previo,900)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ini);else ini();
 window.__juntadaPulido47={siguiente,ics,fechaEvento};
 })();
