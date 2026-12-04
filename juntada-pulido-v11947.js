@@ -57,7 +57,7 @@ function siguiente(att){
  const inv=$('invite');if(!inv)return;
  let b=$('pulidoSig');
  if(!b){b=document.createElement('div');b.id='pulidoSig';
-  const ancla=$('temaInv')||document.querySelector('#invite .guest-identity');
+  const tm=$('temaInv');const ancla=(tm&&tm.dataset.tema)?tm:(document.querySelector('#invite .rsvp-section')||tm||document.querySelector('#invite .guest-identity'));
   if(!ancla||!ancla.parentNode)return;ancla.parentNode.insertBefore(b,ancla.nextSibling)}
  const cal=(att!=='No voy')&&fechaEvento();
  b.innerHTML='<h3>¿Y ahora?</h3>'+
