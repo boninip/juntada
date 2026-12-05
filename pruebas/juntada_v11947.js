@@ -582,4 +582,16 @@ const ORDSAMP=`(()=>{window.__o={s:[],hid:0};const f=()=>{const a=document.getEl
  const r=await p.evaluate(()=>{const b=document.querySelector('#invite .rsvp button');if(!b)return null;const c=getComputedStyle(b);return {h:b.getBoundingClientRect().height,bd:c.borderTopWidth}});
  ok(r&&r.h>=48,'JUN-QA-192 los botones Voy / Aún no sé / No voy son cómodos de tocar (alto >=48px) ('+(r&&r.h)+')');
  ok(await p.evaluate(()=>{const b=document.querySelector('#invite .rsvp button');return !!b&&parseFloat(getComputedStyle(b).borderTopWidth)>=1}),'JUN-QA-193 los botones de respuesta tienen borde visible (se reconocen como botones)');await ctx.close()}
+{const fd=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ const ev=[{id:'p1',saved:{name:'Vieja',date:fd(-3),place:'X'}},{id:'p2',saved:{name:'Lejana',date:fd(20),place:'Club'}},{id:'p3',saved:{name:'Cerca',date:fd(2),place:'Casa de Ana',time:'21:00'}},{id:'p4',cancelada:true,saved:{name:'Cancelada',date:fd(1)}},{id:'p5',saved:{name:'Sin fecha'}}];
+ const ini=new Function(`localStorage.setItem('juntada_v10_events',${JSON.stringify(JSON.stringify(ev))})`);
+ const {ctx,p}=await mk({},{viewport:VP,init:ini});await p.waitForTimeout(900);
+ const r=await p.evaluate(()=>{const b=document.getElementById('pulidoProx');const l=document.querySelector('#home .juntada-home-list');return b?{t:b.innerText,first:l.firstElementChild===b,h:b.getBoundingClientRect().height,id:b.dataset.id}:null});
+ ok(r&&/Cerca/.test(r.t)&&r.id==='p3','JUN-QA-196 la home muestra la próxima juntada (la más cercana que no pasó ni está cancelada) ('+(r&&r.t.replace(/\n/g,' | '))+')');
+ ok(r&&/en 2 días/i.test(r.t)&&/Casa de Ana/.test(r.t)&&/21:00/.test(r.t),'JUN-QA-197 la tarjeta dice cuándo es (En 2 días), el lugar y la hora');
+ ok(r&&r.first&&r.h>=80,'JUN-QA-198 la tarjeta está arriba de las acciones y se puede tocar cómodo ('+(r&&Math.round(r.h))+' px)');
+ await p.evaluate(()=>{window.openJuntada=function(id){window.__abrio=id}});await p.click('#pulidoProx');
+ ok(await p.evaluate(()=>window.__abrio==='p3'),'JUN-QA-199 tocar la tarjeta abre ese plan');
+ await p.evaluate(()=>{localStorage.setItem('juntada_v10_events','[]');go('create');go('home')});await p.waitForTimeout(200);
+ ok(await p.evaluate(()=>!document.getElementById('pulidoProx')),'JUN-QA-200 si no hay juntadas próximas la tarjeta no aparece');await ctx.close()}
 await br.close();console.log(fails?('FALLARON '+fails):'TODO OK');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});
