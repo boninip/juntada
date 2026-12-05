@@ -582,4 +582,8 @@ const ORDSAMP=`(()=>{window.__o={s:[],hid:0};const f=()=>{const a=document.getEl
  const r=await p.evaluate(()=>{const b=document.querySelector('#invite .rsvp button');if(!b)return null;const c=getComputedStyle(b);return {h:b.getBoundingClientRect().height,bd:c.borderTopWidth}});
  ok(r&&r.h>=48,'JUN-QA-192 los botones Voy / Aún no sé / No voy son cómodos de tocar (alto >=48px) ('+(r&&r.h)+')');
  ok(await p.evaluate(()=>{const b=document.querySelector('#invite .rsvp button');return !!b&&parseFloat(getComputedStyle(b).borderTopWidth)>=1}),'JUN-QA-193 los botones de respuesta tienen borde visible (se reconocen como botones)');await ctx.close()}
+{const {ctx,p}=await mk(GU({tema:null}),{url:INV,viewport:VP});await p.waitForTimeout(800);
+ const tx=await p.evaluate(()=>['accounts','balances','newExpenseGroup','quickExpense'].map(i=>document.getElementById(i).textContent).join(' '));
+ ok(!/Diseño en prueba|Vista previa ·/.test(tx)&&/Próximamente · Todavía no guarda datos/.test(tx),'JUN-QA-194 las pantallas de Gastos dicen claro que todavía no guardan datos (sin "Vista previa · Diseño en prueba")');
+ ok(/Cuando Cuentas esté lista/.test(tx)&&!/temporales en esta vista previa/.test(tx),'JUN-QA-195 los avisos de Gastos explican qué pasará con Cuentas, sin jerga de "vista previa"');await ctx.close()}
 await br.close();console.log(fails?('FALLARON '+fails):'TODO OK');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});
