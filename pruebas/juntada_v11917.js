@@ -28,7 +28,7 @@ const GRUPOS=[{id:'G1',name:'Viaje',status:'open'}];
 const SIN_VINCULO={core_link_for_ref:null,core_link_summary_for_ref:null,cuentas_my_groups:GRUPOS,core_link_requests_list:[],core_link_requests_history:[],juntada_respuestas_organizador:[{id:'r1',nombre:'A',asistencia:'voy'},{id:'r2',nombre:'B',asistencia:'voy'},{id:'r3',nombre:'C',asistencia:'tal_vez'},{id:'r4',nombre:'D',asistencia:'no_puedo'}],juntada_mis_eventos:[{id:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',nombre:'Cumple de Ana',rol:'organizador'}]};
 (async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
  // 1) camino feliz
- {const {ctx,page,calls,errs,nav}=await mk(browser,{handlers:{...SIN_VINCULO,core_group_create_and_link:{group_id:'G9',link_id:'L9'}}});
+ {const {ctx,page,calls,errs,nav}=await mk(browser,{handlers:{...SIN_VINCULO,core_group_create_and_link:{group_id:'99999999-9999-4999-8999-999999999999',link_id:'L9'}}});
   ok(await page.locator('#jOrgBtn').isVisible(),'1.1 con vínculo ausente aparece «Organizar gastos»');
   await page.click('#jOrgBtn');await page.waitForTimeout(700);
   ok(await page.inputValue('#jOrgName')==='Cumple de Ana','1.2 nombre precargado con el del evento');
@@ -39,7 +39,7 @@ const SIN_VINCULO={core_link_for_ref:null,core_link_summary_for_ref:null,cuentas
   const c=calls.find(x=>x.fn==='core_group_create_and_link');
   ok(c&&c.body.p_name==='Cumple de Ana'&&c.body.p_currency==='ARS'&&c.body.p_ref_type==='juntada'&&c.body.p_ref_id===ID&&c.body.p_organizer===TOK,'1.6 llama a core_group_create_and_link con los argumentos aprobados');
   ok((await page.textContent('#jOrgOverlay')).includes('Grupo creado'),'1.7 muestra «Grupo creado»');
-  await page.waitForTimeout(2200);ok(nav.length>=1,'1.8 abre Cuentas');
+  await page.waitForTimeout(2200);ok(nav.length>=1,'1.8 abre Cuentas');ok(nav.some(u=>u.endsWith('/cuentas/?g=99999999-9999-4999-8999-999999999999')),'1.8b abre Cuentas en el grupo exacto (?g=)');
   ok(errs.length===0,'1.9 sin errores de página '+errs.join(';'));await ctx.close()}
  // 2) errores con código
  for(const [det,txt] of [['LNK_NO_AUTORIZADO','Solo quien organiza'],['LNK_SIN_SESION','Ingresá con tu Pintó ID'],['CUE_MONEDA_NO_PERMITIDA','todavía no está habilitada'],['CUE_TOPE_GRUPOS','máximo de grupos'],['CUE_NOMBRE_INVALIDO','entre 1 y 120']]){
