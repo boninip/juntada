@@ -2,7 +2,7 @@
    Cuentas es la única autoridad de saldos: acá no se guarda ningún monto ni lista de personas. La autorización la valida el servidor. */
 (()=>{
 'use strict';
-const CUENTAS_URL='https://boninip.github.io/cuentas/'; /* sin enlace al grupo exacto todavía (D-01): abre Cuentas y el grupo aparece en la lista */
+const CUENTAS_URL='https://boninip.github.io/cuentas/';
 const MONEDAS=['ARS','USD','EUR','BRL','UYU','CLP','MXN','GBP']; /* habilitadas en DEV al 25/11; el servidor valida */
 const SENT='00000000-0000-0000-0000-000000000000';
 const MSG={
@@ -39,7 +39,11 @@ function panel(html){
  const f=o.querySelector('input,button');if(f)f.focus();return o;
 }
 function cerrar(){const o=$('jOrgOverlay');if(o){o.hidden=true;delete o.dataset.busy}}
-function abrirCuentas(){location.assign(CUENTAS_URL)}
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;let grupoId=null;
+/* abre Cuentas en el grupo exacto (Cuentas lee ?g=); si no se sabe el id, abre la lista como antes */
+async function abrirCuentas(){
+ if(!grupoId){try{const s=await summary();if(s&&UUID.test(String(s.group_id||'')))grupoId=String(s.group_id).toLowerCase()}catch(_){}}
+ location.assign(CUENTAS_URL+(grupoId?'?g='+grupoId:''))}
 
 async function formulario(){
  const nombre=nombreEvento().slice(0,120);
@@ -63,7 +67,8 @@ async function crear(){
  if(!/^[A-Z]{3}$/.test(cur))return msg(MSG.CUE_MONEDA_INVALIDA);
  const o=$('jOrgOverlay'),go=$('jOrgGo'),ca=$('jOrgCancel');o.dataset.busy='1';go.disabled=true;ca.disabled=true;msg('Creando el grupo…');
  try{
-  await rpc('core_group_create_and_link',{p_name:name,p_currency:cur,p_ref_type:'juntada',p_ref_id:ev().id,p_organizer:token()});
+  const r=await rpc('core_group_create_and_link',{p_name:name,p_currency:cur,p_ref_type:'juntada',p_ref_id:ev().id,p_organizer:token()});
+  if(r&&UUID.test(String(r.group_id||'')))grupoId=String(r.group_id).toLowerCase();
   listo(name,true);
  }catch(e){
   delete o.dataset.busy;const c=code(e);
